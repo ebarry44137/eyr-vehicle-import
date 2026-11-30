@@ -1,3 +1,4 @@
+import AbsorbCost from "./AbsorbCost";
 ﻿import { useEffect, useMemo, useState } from "react";
 import html2pdf from "html2pdf.js";
 import "./accounts-receivable.css";
@@ -38,6 +39,7 @@ export default function AccountsReceivablePanel({
   officeName = "E&R Solutions",
   isWhiteLabelClient = false,
 }) {
+  const [absorbWork,setAbsorbWork] = useState(null);
   const [accounts, setAccounts] = useState([]);
   const [selected, setSelected] = useState(null);
   const [detail, setDetail] = useState(null);
@@ -87,6 +89,7 @@ export default function AccountsReceivablePanel({
         const refreshed = all.find((x) => x.client_id === selected.client_id);
         setSelected(refreshed || null);
       }
+      return all;
     } catch (err) {
       console.error("CUSTOMER ACCOUNTS V36 ERROR:", err);
       setError(err?.message || "No fue posible cargar las cuentas por cobrar.");
@@ -115,7 +118,9 @@ export default function AccountsReceivablePanel({
       if(histError) throw histError;
       const base=data||{}; const works=[...(base.works||[]),...(histRows||[])].sort((a,b)=>String(a.work_date).localeCompare(String(b.work_date)));
       const period_totals=works.reduce((a,w)=>({billed_gtq:a.billed_gtq+Number(w.billed_gtq||0),paid_gtq:a.paid_gtq+Number(w.paid_gtq||0),pending_gtq:a.pending_gtq+Number(w.pending_gtq||0)}),{billed_gtq:0,paid_gtq:0,pending_gtq:0});
-      setDetail({...base,works,period_totals});
+      const {data: adjustments,error: adjustmentError} = await supabase.rpc("receivable_absorptions",{p_client:item.client_id});
+      if(adjustmentError) throw adjustmentError;
+      setDetail({...base,works,period_totals,adjustments:adjustments.rows,canAbsorb:adjustments.allowed});
     } catch (err) {
       setError(err?.message || "No fue posible cargar el estado de cuenta.");
     } finally {
@@ -170,6 +175,18 @@ export default function AccountsReceivablePanel({
     } finally {
       setSaving(false);
     }
+  }
+
+  async function absorb(request,amount,reason) {
+    const work=absorbWork;
+    const {error} = await supabase.rpc("absorb_receivable",{p_request:request,p_kind:work.type,p_work:work.id,p_client:selected.client_id,p_amount:amount,p_expected:Number(work.pending_gtq),p_reason:reason});
+    if(error) throw error;
+    setAbsorbWork(null);
+    setMessage("Costo asumido por EyR · "+money(amount));
+    const updated=await load();
+    const client=updated?.find(x=>x.client_id===selected.client_id);
+    if(client) await openAccount(client);
+    onChanged?.();
   }
 
   async function voidHistoricalReceivable(work) {
@@ -963,6 +980,7 @@ export default function AccountsReceivablePanel({
 
   return (
     <section className="receivable-panel">
+      {absorbWork && <AbsorbCost work={absorbWork} money={money} onClose={()=>setAbsorbWork(null)} onSubmit={absorb}/>}
       <div className="receivable-head">
         <div><span>CUENTAS POR COBRAR</span><h2>Clientes de facturación</h2><p>
   Gestiones y declaraciones agrupadas por quien realmente paga a{" "}
@@ -1036,9 +1054,11 @@ selected.phone ||
                   <div><span>{work.label}</span><small>Cobro {money(work.billed_gtq)}</small></div>
                   <div className="receivable-work-actions">
                     <strong className={Number(work.pending_gtq) > 0 ? "pending" : "paid"}>
-                      {Number(work.pending_gtq) > 0 ? money(work.pending_gtq) : "PAGADO"}
+                      {Number(work.pending_gtq) > 0 ? money(work.pending_gtq) : (detail.adjustments.some(a=>a.kind===work.type && a.work_id===work.id) ? "SIN SALDO" : "PAGADO")}
                     </strong>
 
+                    {detail.canAbsorb && Number(work.pending_gtq)>0 && <button type="button" disabled={saving} onClick={()=>setAbsorbWork(work)}>Absorber costo</button>}
+                    {detail.adjustments.filter(a=>a.kind===work.type && a.work_id===work.id).map(a=><small key={a.request_id}>Costo asumido por EyR · {money(a.amount)} · {a.reason}</small>)}
                     {work.type === "HISTORICAL" && Number(work.pending_gtq || 0) > 0 && (
                       <button
                         type="button"

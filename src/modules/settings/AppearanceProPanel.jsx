@@ -1,3 +1,4 @@
+import { SeasonSwitch } from "./Season";
 import { useEffect, useState } from "react";
 import { supabase } from "../../supabaseClient";
 import "./appearance-pro.css";
@@ -36,6 +37,7 @@ export default function AppearanceProPanel() {
         {[{id:"light",label:"☀️ Claro"},{id:"dark",label:"🌙 Oscuro"},{id:"system",label:"💻 Automático"}].map(item => <button type="button" key={item.id} className={"eyr-appearance-option"+(mode===item.id?" selected":"")} aria-pressed={mode===item.id} onClick={()=>change(item.id)}>{item.label}</button>)}
       </div>
       <p className="eyr-appearance-note">Preferencia personal en este navegador. Se conserva al navegar entre módulos. Los documentos PDF/PNG mantienen su diseño original.</p>
+      <SeasonSwitch />
     </section>
   );
 }

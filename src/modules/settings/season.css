@@ -10,6 +10,13 @@
 .eyr-christmas :is(.ec-brand,.brand-full-logo,.public-brand-logo,.ip-brand-logo-box,.ip-company-logo,.eyr-usa-brand)::after {
  content:"";position:absolute;top:0;left:10%;width:clamp(22px,3vw,43px);aspect-ratio:1.4;pointer-events:none;
  background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 36'%3E%3Cpath fill='%23bf252a' d='M3 25Q20 -11 33 6Q42 12 46 25L39 25L29 15L32 26Z'/%3E%3Cpath d='M4 26Q16 20 30 25' fill='none' stroke='%23fff5e8' stroke-width='7' stroke-linecap='round'/%3E%3Ccircle cx='44' cy='26' r='5' fill='%23fff5e8'/%3E%3C/svg%3E"); }
+/* Reserve room above the seasonal header logo, including at the mobile breakpoint. */
+@media screen {
+  .eyr-christmas .eyr-commercial .ec-header .ec-brand { margin-top:clamp(22px,2vw,28px); }
+  .eyr-christmas .eyr-commercial .ec-brand::after {
+    left:0; top:0; width:29%; transform:translateY(-66%);
+  }
+}
 /* Place the sidebar mark and hat in the same grid cell. Both sizes follow the
    logo width, so the brim meets the E even when the menu changes width. */
 @media screen and (min-width:901px) {

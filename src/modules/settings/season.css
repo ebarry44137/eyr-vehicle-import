@@ -1,0 +1,27 @@
+.eyr-season { position:fixed; inset:0; overflow:hidden; z-index:2147483647; pointer-events:none; user-select:none; }
+.eyr-season i { position:absolute; top:-22px; color:#a1cfed; opacity:.62; font-style:normal; animation:eyr-snowfall 16s linear infinite; }
+@keyframes eyr-snowfall { to { transform:translate(12px,calc(100dvh + 38px)) rotate(115deg); } }
+.eyr-lights { position:absolute; inset:0 0 auto; height:18px;
+ background:radial-gradient(ellipse at 25px 8px,#fff9c7 0 2px,#ffd479 3px,transparent 6px) 0 0/62px 18px repeat-x,
+ radial-gradient(ellipse 31px 13px at 31px -6px,transparent 94%,#9d8751 98%,transparent 106%) 0 0/62px 18px repeat-x;
+ filter:drop-shadow(0 1px 3px #e3ae44); }
+.eyr-evergreen {position:absolute;right:0;top:0;width:112px;height:54px;background:url("./pine.svg") top right/contain no-repeat;}
+.eyr-christmas :is(.ec-brand,.brand-full-logo,.public-brand-logo,.ip-brand-logo-box,.ip-company-logo,.eyr-usa-brand) { position:relative; }
+.eyr-christmas :is(.ec-brand,.brand-full-logo,.public-brand-logo,.ip-brand-logo-box,.ip-company-logo,.eyr-usa-brand)::after {
+ content:"";position:absolute;top:0;left:10%;width:clamp(22px,3vw,43px);aspect-ratio:1.4;pointer-events:none;
+ background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 36'%3E%3Cpath fill='%23bf252a' d='M3 25Q20 -11 33 6Q42 12 46 25L39 25L29 15L32 26Z'/%3E%3Cpath d='M4 26Q16 20 30 25' fill='none' stroke='%23fff5e8' stroke-width='7' stroke-linecap='round'/%3E%3Ccircle cx='44' cy='26' r='5' fill='%23fff5e8'/%3E%3C/svg%3E"); }
+@media (pointer:fine) {
+ .eyr-christmas body,.eyr-christmas :is(button:enabled,a[href]) {
+ cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Cpath d='M2 2L8 26L13 17L23 16Z' fill='%230e3150' stroke='white' stroke-width='2'/%3E%3Cpath d='M24 12L27 20L35 21L29 26L31 34L24 30L17 34L18 26L12 21L21 20Z' fill='%23e2ae39' stroke='%23967423'/%3E%3C/svg%3E") 2 2,auto; }
+ .eyr-christmas :is(input,textarea,[contenteditable=true]) {cursor:text}
+}
+@media(max-width:700px){.eyr-season i:nth-of-type(n+10),.eyr-evergreen{display:none}}
+@media(prefers-reduced-motion:reduce){.eyr-season i{animation-play-state:paused}}
+@media print { .eyr-season,.eyr-christmas :is(.ec-brand,.brand-full-logo,.public-brand-logo,.ip-brand-logo-box,.ip-company-logo,.eyr-usa-brand)::after{display:none!important} }
+/* Native dialogs sit in the browser top layer above the application overlay. */
+.eyr-christmas dialog:modal::after {content:"";position:absolute;inset:0;pointer-events:none;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='245' height='170'%3E%3Ctext x='32' y='30' font-size='14' fill='%2389bfe1' opacity='.65'%3E%E2%9D%84%3C/text%3E%3C/svg%3E");
+ animation:eyr-dialog-snow 9s linear infinite;}
+@keyframes eyr-dialog-snow{to{background-position:0 170px}}
+@media(prefers-reduced-motion:reduce){.eyr-christmas dialog:modal::after{animation:none}}
+@media print{.eyr-christmas dialog:modal::after{display:none}}

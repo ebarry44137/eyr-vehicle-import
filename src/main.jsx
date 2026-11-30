@@ -1,3 +1,4 @@
+import { Season } from "./modules/settings/Season";
 import { lazy, StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
@@ -13,6 +14,7 @@ const isUsaYard = window.location.pathname === "/usa" || window.location.pathnam
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
+    <Season />
     {isDispatchGallery ? (
       <Suspense fallback={<p role="status">Cargando fotos…</p>}>
         <PublicDispatchPhotos />

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 65">
+ <defs>
+  <linearGradient id="pine"><stop stop-color="#193f28"/><stop offset=".6" stop-color="#376343"/><stop offset="1" stop-color="#68814b"/></linearGradient>
+  <radialGradient id="gold" cx=".33" cy=".25" r=".8"><stop stop-color="#fff5bd"/><stop offset=".45" stop-color="#eac765"/><stop offset="1" stop-color="#956925"/></radialGradient>
+  <g id="sprig" fill="none" stroke="url(#pine)" stroke-linecap="round"><path d="M0 0Q31 7 68 -2" stroke-width="2"/>
+  <path d="M4 0l11 -8M8 1l14 10M13 2l14 -10M16 3l16 12M21 3l14 -11M25 3l17 11M30 3l15 -11M35 3l17 9M40 2l14 -10M44 2l16 7M49 1l13 -8M54 0l12 4M59 -1l10 -6"/></g>
+ </defs>
+ <g transform="translate(138 0)"><use href="#sprig" transform="rotate(166) scale(1.7)"/><use href="#sprig" transform="rotate(145) scale(1.15)"/><use href="#sprig" transform="rotate(124) scale(.85)"/></g>
+ <path d="M88 9v16m22 -20v30" stroke="#b38a38" fill="none"/><g fill="url(#gold)"><circle cx="88" cy="31" r="8"/><circle cx="110" cy="43" r="10"/></g>
+</svg>

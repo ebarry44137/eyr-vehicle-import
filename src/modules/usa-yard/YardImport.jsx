@@ -36,6 +36,19 @@ export default function YardImport({vehicle,onCustoms,onSaved}) {
   const stageLabel=stages.find(([code])=>code===data?.stage)?.[1];
   const message=data && noticeText(data.stage,contact[who+'_name'],vehicle);
   const canNotify=!dirty && !busy && contact.revision && /^[1-9]\d{7,14}$/.test(phone);
+  const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const whatsappUrl = mobile
+    ? 'https://wa.me/'+phone+'?text='+encodeURIComponent(message || '')
+    : 'https://web.whatsapp.com/send?phone='+phone+'&text='+encodeURIComponent(message || '');
+  async function copyNotice(){
+    try {
+      await navigator.clipboard.writeText(message);
+      setInfo('Mensaje copiado con sus emojis. Puedes pegarlo en WhatsApp.');
+    } catch {
+      setInfo('Selecciona el texto del aviso y cópialo para pegarlo en WhatsApp.');
+    }
+  }
   async function openExisting(){
     try {setBusy(true);await onCustoms(data.case_id);}catch(e){setError(e.message);}finally{setBusy(false);}
   }
@@ -46,7 +59,7 @@ export default function YardImport({vehicle,onCustoms,onSaved}) {
     {!data && busy && <p role="status">Cargando avisos…</p>}
         {vaciado && <label>Enviar solicitud de depósito a<select value={recipient} onChange={e=>{setRecipient(e.target.value);setOpenedFor('');}}><option value="sender">Remitente de USA</option><option value="receiver" disabled={!contact.receiver_phone}>Destinatario en Guatemala</option></select></label>}
     {stageLabel && <div className="yard-notice-buttons">
-      {canNotify ? <a href={'https://wa.me/'+phone+'?text='+encodeURIComponent(message)} target="_blank" rel="noopener noreferrer"
+      {canNotify ? <a href={whatsappUrl} target="_blank" rel="noopener noreferrer"
         onClick={()=>{if(vaciado){setOpenedFor(who);setOpen(true);}}}>WhatsApp · {stageLabel}</a>
         : <button type="button" disabled={busy} onClick={()=>{setOpen(true);setInfo('Guardá el contacto con código de país para abrir este aviso.');}}>WhatsApp · {stageLabel}<small>Guardar contacto</small></button>}
     </div>}
@@ -63,7 +76,7 @@ export default function YardImport({vehicle,onCustoms,onSaved}) {
         <h3>Estado del vehículo · {stageLabel}</h3>
         {next && <div className="yard-import-actions"><label>Fecha del avance<input type="date" value={date} min={data.dates[data.stage]} max={today()} onChange={e=>setDate(e.target.value)}/></label>
           <button disabled={busy || dirty || !contact.revision || !date} onClick={()=>request('advance',{stage:next[0],date})}>Registrar {next[1]}</button></div>}
-        <details><summary>Ver mensaje de WhatsApp</summary><p className="yard-import-text">{message}</p></details>
+        <details><summary>Ver mensaje de WhatsApp</summary><p className="yard-import-text">{message}</p><button type="button" onClick={copyNotice}>Copiar mensaje</button></details>
         <div className="yard-import-actions">
           {vaciado && (contact.confirmed_at && data.case_id ? <button onClick={openExisting} disabled={busy}>Abrir expediente aduanal</button> : <button disabled={!canNotify || openedFor!==who} onClick={()=>request('handoff',{recipient:who})}>Confirmar envío y continuar a Control Aduanal</button>)}
         </div>

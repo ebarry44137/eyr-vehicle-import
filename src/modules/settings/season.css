@@ -17,21 +17,15 @@
     left:0; top:0; width:29%; transform:translateY(-66%);
   }
 }
-/* Place the sidebar mark and hat in the same grid cell. Both sizes follow the
-   logo width, so the brim meets the E even when the menu changes width. */
+/* The sidebar owns the logo's original sizing and scaling. Position only the hat. */
 @media screen and (min-width:901px) {
-  .eyr-christmas .app.app-internal > .sidebar .brand.brand-full-logo:has(img) {
-    display:grid!important;place-items:center;grid-template:1fr / minmax(0,1fr);
-    --mark-width:min(83%, 225px);
-  }
-  .eyr-christmas .app.app-internal > .sidebar .brand-full-logo img.tenant-sidebar-logo {
-    grid-area:1/1;width:var(--mark-width)!important;height:auto!important;
-    aspect-ratio:1986/738;object-fit:contain!important;object-position:center!important;
-    transform:none!important;
-  }
   .eyr-christmas .app.app-internal > .sidebar .brand-full-logo:has(img)::after {
-    grid-area:1/1;position:relative;inset:auto;width:min(26.56%,72px);
-    transform:translate(-101%,-105%);z-index:1;
+    inset:auto;
+    left:10%;
+    top:50%;
+    width:min(24%,68px);
+    transform:translateY(-160%);
+    z-index:1;
   }
 }
 @media screen and (max-width:900px) {

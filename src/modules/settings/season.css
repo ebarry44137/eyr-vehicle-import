@@ -10,6 +10,34 @@
 .eyr-christmas :is(.ec-brand,.brand-full-logo,.public-brand-logo,.ip-brand-logo-box,.ip-company-logo,.eyr-usa-brand)::after {
  content:"";position:absolute;top:0;left:10%;width:clamp(22px,3vw,43px);aspect-ratio:1.4;pointer-events:none;
  background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 36'%3E%3Cpath fill='%23bf252a' d='M3 25Q20 -11 33 6Q42 12 46 25L39 25L29 15L32 26Z'/%3E%3Cpath d='M4 26Q16 20 30 25' fill='none' stroke='%23fff5e8' stroke-width='7' stroke-linecap='round'/%3E%3Ccircle cx='44' cy='26' r='5' fill='%23fff5e8'/%3E%3C/svg%3E"); }
+/* Place the sidebar mark and hat in the same grid cell. Both sizes follow the
+   logo width, so the brim meets the E even when the menu changes width. */
+@media screen and (min-width:901px) {
+  .eyr-christmas .app.app-internal > .sidebar .brand.brand-full-logo:has(img) {
+    display:grid!important;place-items:center;grid-template:1fr / minmax(0,1fr);
+    --mark-width:min(83%, 225px);
+  }
+  .eyr-christmas .app.app-internal > .sidebar .brand-full-logo img.tenant-sidebar-logo {
+    grid-area:1/1;width:var(--mark-width)!important;height:auto!important;
+    aspect-ratio:1986/738;object-fit:contain!important;object-position:center!important;
+    transform:none!important;
+  }
+  .eyr-christmas .app.app-internal > .sidebar .brand-full-logo:has(img)::after {
+    grid-area:1/1;position:relative;inset:auto;width:min(26.56%,72px);
+    transform:translate(-101%,-105%);z-index:1;
+  }
+}
+@media screen and (max-width:900px) {
+  .eyr-christmas .eyr-mobile-header-logo {anchor-name:--mobile-eyr-mark}
+  @supports (position-anchor:--mobile-eyr-mark) {
+    .eyr-christmas .topbar:has(> .eyr-mobile-header-logo)::after {
+      content:"";position:absolute;position-anchor:--mobile-eyr-mark;
+      left:anchor(left);top:anchor(top);width:calc(anchor-size(width) * .32);
+      aspect-ratio:1.4;transform:translate(0,-65%);pointer-events:none;
+      background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 36'%3E%3Cpath fill='%23bf252a' d='M3 25Q20 -11 33 6Q42 12 46 25L39 25L29 15L32 26Z'/%3E%3Cpath d='M4 26Q16 20 30 25' fill='none' stroke='%23fff5e8' stroke-width='7' stroke-linecap='round'/%3E%3Ccircle cx='44' cy='26' r='5' fill='%23fff5e8'/%3E%3C/svg%3E");
+    }
+  }
+}
 @media (pointer:fine) {
  .eyr-christmas body,.eyr-christmas :is(button:enabled,a[href]) {
  cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Cpath d='M2 2L8 26L13 17L23 16Z' fill='%230e3150' stroke='white' stroke-width='2'/%3E%3Cpath d='M24 12L27 20L35 21L29 26L31 34L24 30L17 34L18 26L12 21L21 20Z' fill='%23e2ae39' stroke='%23967423'/%3E%3C/svg%3E") 2 2,auto; }

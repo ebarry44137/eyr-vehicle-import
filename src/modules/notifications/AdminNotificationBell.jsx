@@ -8,6 +8,7 @@ import {
 export default function AdminNotificationBell({
   supabase,
   userId,
+  onCustomsReport,
 }) {
   const [items, setItems] = useState([]);
   const [open, setOpen] = useState(false);
@@ -255,7 +256,13 @@ export default function AdminNotificationBell({
                 className={`admin-notification-item ${
                   item.is_read ? "" : "unread"
                 }`}
-                onClick={() => markRead(item.id)}
+                onClick={() => {
+                  markRead(item.id);
+                  if (item.notification_type === "CUSTOMS_DAILY_STATUS") {
+                    setOpen(false);
+                    onCustomsReport?.(item.id);
+                  }
+                }}
               >
                 <span className="notification-dot"></span>
 

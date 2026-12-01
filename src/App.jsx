@@ -20,6 +20,7 @@ import ImporterProRemindersPage from "./modules/importer/ImporterProRemindersPag
 import ImporterProFilesPage from "./modules/importer/ImporterProFilesPage.jsx";
 import ImporterProTeamPage from "./modules/importer/ImporterProTeamPage.jsx";
 import AdminNotificationBell from "./modules/notifications/AdminNotificationBell";
+import { DailyCustoms, PendingCustoms, PendingCustomsHistory } from "./modules/customs/DailyCustoms";
 import FirebasePushActivation from "./modules/notifications/FirebasePushActivation";
 import ProspectList from "./modules/prospects/ProspectList";
 import ProspectDetailDrawer from "./modules/prospects/ProspectDetailDrawer";
@@ -1239,7 +1240,8 @@ function App() {
   const [customsDecodeResult, setCustomsDecodeResult] = useState(null);
   const [customsSaving, setCustomsSaving] = useState(false);
   const [selectedCustomsCase, setSelectedCustomsCase] = useState(null);
-  const [expenseTab, setExpenseTab] = useState(false);
+  const [customsTab, setCustomsTab] = useState("cases");
+  const [customsReportId, setCustomsReportId] = useState("");
   const [statementCase, setStatementCase] = useState(null);
   const [dispatchPhotoCase, setDispatchPhotoCase] = useState(null);
   const [customsDetail, setCustomsDetail] = useState(null);
@@ -6259,6 +6261,11 @@ Quisiera coordinar con ustedes los siguientes pasos para iniciar la gestión de 
         <AdminNotificationBell
           supabase={supabase}
           userId={session?.user?.id || null}
+          onCustomsReport={id => {
+            openCustomsView();
+            setCustomsTab("reports");
+            setCustomsReportId(id);
+          }}
         />
 
         {session?.user?.id && (
@@ -7478,10 +7485,26 @@ Quisiera coordinar con ustedes los siguientes pasos para iniciar la gestión de 
             </header>
 
             <nav className="ce-tabs" aria-label="Secciones de Control Aduanal">
-              <button aria-pressed={!expenseTab} onClick={()=>setExpenseTab(false)}>Expedientes</button>
-              <button aria-pressed={expenseTab} onClick={()=>setExpenseTab(true)}>Registro de Gastos</button>
+              {[
+                ["cases", "Expedientes"], ["expenses", "Registro de Gastos"],
+                ...(["ADMIN", "OPERADOR"].includes(internalRole)
+                  ? [["pending", "Gestiones pendientes"], ["reports", "Estatus de gestiones"]]
+                  : []),
+              ].map(([tab, label]) => (
+                <button key={tab} aria-pressed={customsTab === tab} onClick={() => setCustomsTab(tab)}>{label}</button>
+              ))}
             </nav>
-            {expenseTab ? <CaseExpenses db={supabase} onStatement={setStatementCase}/> : <>
+            {customsTab === "pending" ? (
+              <PendingCustoms db={supabase} onTransferred={async id => {
+                const { data, error } = await supabase.from("customs_cases").select("*").eq("id", id).single();
+                if (error) throw error;
+                setCustomsTab("cases");
+                openCustomsDetail(data);
+                await loadCustomsCases("");
+              }} />
+            ) : customsTab === "reports" ? (
+              <DailyCustoms key={customsReportId} db={supabase} reportId={customsReportId} onSelect={setCustomsReportId} />
+            ) : customsTab === "expenses" ? <CaseExpenses db={supabase} onStatement={setStatementCase}/> : <>
             <section className="customs-kpis">
               <article>
                 <span>Expedientes activos</span>
@@ -8642,6 +8665,9 @@ Quisiera coordinar con ustedes los siguientes pasos para iniciar la gestión de 
                       </div>
                     </div>
 
+                    {["ADMIN", "OPERADOR"].includes(internalRole) && (
+                      <PendingCustomsHistory db={supabase} caseId={customsDetail.id} />
+                    )}
                     <div className="customs-stage-grid">
                       {CUSTOMS_STAGES.map(([key, label], index) => (
                         <label key={key} className={customsDetail[key] ? "done" : ""}>

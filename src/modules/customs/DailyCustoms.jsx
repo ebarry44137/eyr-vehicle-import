@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import html2canvas from "html2canvas";
+import CustomerAutocomplete from "../customers/CustomerAutocomplete";
 import "./dailyCustoms.css";
 
 const milestones = [
@@ -42,7 +43,7 @@ export function PendingCustomsHistory({ db, caseId }) {
   </details>;
 }
 
-export function PendingCustoms({ db, onTransferred }) {
+export function PendingCustoms({ db, identifyVehicle, onTransferred }) {
   const [rows, setRows] = useState([]);
   const [edit, setEdit] = useState(null);
   const [filter, setFilter] = useState("");
@@ -88,6 +89,22 @@ export function PendingCustoms({ db, onTransferred }) {
     finally { setBusy(false); }
   }
 
+  async function identifyVin() {
+    const vin = edit.payload.vin.trim().toUpperCase();
+    setBusy(true);
+    setMessage("");
+    try {
+      const found = await identifyVehicle(vin);
+      setEdit(current => ({ ...current, payload: {
+        ...current.payload,
+        make: found.make || current.payload.make,
+        model: found.model || current.payload.model,
+        model_year: found.model_year || current.payload.model_year,
+      } }));
+    } catch (error) { setMessage(error.message || "No fue posible identificar el VIN."); }
+    finally { setBusy(false); }
+  }
+
   async function transfer(row) {
     setBusy(true);
     setMessage("");
@@ -109,10 +126,24 @@ export function PendingCustoms({ db, onTransferred }) {
     </div>
     {message && <p role="alert">{message}</p>}
     {edit && <form onSubmit={save} className="daily-customs-form">
-      {fields.map(([key, label, type]) => <label key={key}>{label}
+      {fields.map(([key, label, type]) => key === "client_name" ? <div key={key} className="daily-customs-customer">
+        <span>Cliente</span>
+        <CustomerAutocomplete supabase={db} value={edit.payload.client_name}
+          clientId={edit.payload.client_id} phone={edit.payload.phone} email={edit.payload.email}
+          required placeholder="Escribí nombre o razón social..."
+          onSelect={client => setEdit(current => ({ ...current, payload: {
+            ...current.payload, client_id: client.id || null, client_name: client.name,
+            phone: client.isNewText ? current.payload.phone : client.phone || current.payload.phone,
+            email: client.isNewText ? "" : client.email || "",
+          } }))} />
+      </div> : <label key={key}>{label}
         <input disabled={busy} readOnly={key === "vin" && Boolean(edit.id)} type={type || "text"} required={["vin","client_name"].includes(key)}
           minLength={key === "vin" ? 17 : undefined} maxLength={key === "vin" ? 17 : 240}
-          value={edit.payload[key] || ""} onChange={e => setEdit({ ...edit, payload: { ...edit.payload, [key]: e.target.value } })} />
+          value={edit.payload[key] || ""} onChange={e => setEdit({ ...edit, payload: {
+            ...edit.payload, [key]: key === "vin" ? e.target.value.toUpperCase().replace(/\s/g, "") : e.target.value,
+          } })} />
+        {key === "vin" && <button type="button" disabled={busy || edit.payload.vin?.length !== 17}
+          onClick={identifyVin}>Identificar vehículo</button>}
       </label>)}
       <div className="daily-customs-actions">
         <button disabled={busy}>Guardar gestión</button>

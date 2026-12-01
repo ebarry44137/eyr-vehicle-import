@@ -29,6 +29,7 @@ import OfficeUsersPage from "./modules/office-users/OfficeUsersPage";
 import FinanceDashboard from "./modules/finance/FinanceDashboard";
 import CustomsCaseFinance from "./modules/finance/CustomsCaseFinance";
 import DeclarationsPage from "./modules/declarations/DeclarationsPage";
+import CustomsChargeInput from "./modules/customs/CustomsChargeInput";
 import CustomerAutocomplete from "./modules/customers/CustomerAutocomplete";
 import AdminCenterPage from "./modules/admin/AdminCenterPage";
 import CommercialQuotePage from "./modules/commercial-quotes/CommercialQuotePage";
@@ -793,6 +794,12 @@ const CUSTOMS_STAGES = [
   ["envelope_ready_at", "Sobre preparado"],
   ["delivered_at", "Vehículo / documentos entregados"],
 ];
+
+function customsAgreedCharge(form) {
+  const components = Number(form.document_collection_gtq || 0) +
+    Number(form.port_expenses_gtq || 0) + Number(form.professional_fees_gtq || 0);
+  return form.agreed_charge_gtq ?? (components || "");
+}
 
 function emptyCustomsForm() {
   return {
@@ -3715,6 +3722,13 @@ function openManualCustomsCase() {
   }
 
   // V39.7.9 · Identidad del vehículo independiente de impuestos
+  async function lookupCustomsVehicle(vin) {
+    const { data, error } = await invokeFunction("identify-vin", { body: { vin } });
+    if (error) throw error;
+    if (!data?.success) throw new Error(data?.error || "No fue posible identificar el vehículo.");
+    return data.vehicle || {};
+  }
+
   async function identifyManualCustomsVehicle() {
     const cleanVin = String(customsForm.vin || "")
       .trim()
@@ -3731,19 +3745,7 @@ function openManualCustomsCase() {
     setCustomsDecodeResult(null);
 
     try {
-      const { data, error: identityError } =
-        await invokeFunction("identify-vin", {
-          body: { vin: cleanVin },
-        });
-
-      if (identityError) throw identityError;
-      if (!data?.success) {
-        throw new Error(
-          data?.error || "No fue posible identificar el vehículo."
-        );
-      }
-
-      const vehicle = data?.vehicle || {};
+      const vehicle = await lookupCustomsVehicle(cleanVin);
 
       setCustomsForm((prev) => ({
         ...prev,
@@ -4034,6 +4036,8 @@ function openManualCustomsCase() {
             : null,
         tax_status: customsForm.tax_status || "PENDIENTE",
 
+        agreed_charge_gtq: customsAgreedCharge(customsForm) === "" && !Number(customsForm.other_charges_gtq)
+          ? null : Number(customsAgreedCharge(customsForm)) + Number(customsForm.other_charges_gtq || 0),
         document_collection_gtq:
           Number(customsForm.document_collection_gtq || 0),
         port_expenses_gtq:
@@ -7495,7 +7499,7 @@ Quisiera coordinar con ustedes los siguientes pasos para iniciar la gestión de 
               ))}
             </nav>
             {customsTab === "pending" ? (
-              <PendingCustoms db={supabase} onTransferred={async id => {
+              <PendingCustoms db={supabase} identifyVehicle={lookupCustomsVehicle} onTransferred={async id => {
                 const { data, error } = await supabase.from("customs_cases").select("*").eq("id", id).single();
                 if (error) throw error;
                 setCustomsTab("cases");
@@ -7919,6 +7923,9 @@ Quisiera coordinar con ustedes los siguientes pasos para iniciar la gestión de 
                             onSelect={(client) =>
                               setCustomsForm((p) => ({
                                 ...p,
+                                ...(p.client_id && p.client_id !== (client.id || null)
+                                  ? { agreed_charge_gtq: null }
+                                  : {}),
                                 client_id: client.id || null,
                                 client_name: client.name || "",
                                 phone:
@@ -8210,48 +8217,15 @@ Quisiera coordinar con ustedes los siguientes pasos para iniciar la gestión de 
                       </div>
 
                       <div className="customs-form-grid">
-                        <label>
-                          <span>Recolección documentos (Q)</span>
-                          <input
-                            type="number"
-                            step="0.01"
-                            value={customsForm.document_collection_gtq}
-                            onChange={(e) =>
-                              setCustomsForm((p) => ({
-                                ...p,
-                                document_collection_gtq: e.target.value,
-                              }))
-                            }
-                          />
-                        </label>
-                        <label>
-                          <span>Gastos portuarios (Q)</span>
-                          <input
-                            type="number"
-                            step="0.01"
-                            value={customsForm.port_expenses_gtq}
-                            onChange={(e) =>
-                              setCustomsForm((p) => ({
-                                ...p,
-                                port_expenses_gtq: e.target.value,
-                              }))
-                            }
-                          />
-                        </label>
-                        <label>
-                          <span>Honorarios (Q)</span>
-                          <input
-                            type="number"
-                            step="0.01"
-                            value={customsForm.professional_fees_gtq}
-                            onChange={(e) =>
-                              setCustomsForm((p) => ({
-                                ...p,
-                                professional_fees_gtq: e.target.value,
-                              }))
-                            }
-                          />
-                        </label>
+                        <CustomsChargeInput key={customsForm.client_id || "manual"} db={supabase} clientId={customsForm.client_id}
+                          sourceType={customsForm.source_type || "CUSTOMS_ONLY"}
+                          value={customsAgreedCharge(customsForm)}
+                          onChange={value => setCustomsForm(p => ({ ...p, agreed_charge_gtq: value }))}
+                          onSuggestion={(clientId, value) => setCustomsForm(p =>
+                            p.client_id === clientId && customsAgreedCharge(p) === ""
+                              && p.agreed_charge_gtq == null
+                              ? { ...p, agreed_charge_gtq: value }
+                              : p)} />
                         <label>
                           <span>Grúa (USD)</span>
                           <input
@@ -8305,9 +8279,7 @@ Quisiera coordinar con ustedes los siguientes pasos para iniciar la gestión de 
                           <span>Cobro E&amp;R en Guatemala</span>
                           <strong>
                             {moneyGTQ(
-                              Number(customsForm.document_collection_gtq || 0) +
-                              Number(customsForm.port_expenses_gtq || 0) +
-                              Number(customsForm.professional_fees_gtq || 0) +
+                              Number(customsAgreedCharge(customsForm)) +
                               Number(customsForm.other_charges_gtq || 0)
                             )}
                           </strong>

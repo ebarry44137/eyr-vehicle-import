@@ -88,3 +88,8 @@
 .daily-report aside h3 { background: transparent; color: #75400d; padding: 0; }
 .daily-report footer { background: #062542; color: #fff; padding: 22px 38px; }
 .daily-report-published { display: block; width: min(100%, 900px); height: auto; }
+
+.daily-customs-form > .daily-customs-actions { grid-column: 1 / -1; }
+.daily-customs-customer { min-width: 0; }
+.daily-customs-customer > span { display: block; margin-bottom: .25rem; }
+.customs-charge-input { display: grid; gap: .5rem; align-content: start; }

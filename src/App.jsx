@@ -1,5 +1,6 @@
 // V39.9.18.9.4 · CRM PRO REVIEW BRIDGE
 // V39.9.18.9.3 · FLETE EDITABLE POR COTIZACIÓN
+import depositAccountsImage from "./assets/cuentas-para-depositar.png";
 import { useEffect, useRef, useState } from "react";
 import html2canvas from "html2canvas";
 import { supabase } from "./supabaseClient";
@@ -11548,6 +11549,17 @@ Quisiera coordinar con ustedes los siguientes pasos para iniciar la gestión de 
                       </strong>
                     </div>
                   </section>
+
+                  {["ADMIN", "OPERADOR"].includes(internalRole) && !isWhiteLabelClient && (
+                    <div className="quote-deposit-accounts">
+                      <img
+                        src={depositAccountsImage}
+                        width="1429"
+                        height="286"
+                        alt="Cuentas para depositar. Banco Industrial, cuenta monetaria 0540125226, Agencia Aduanal EyR Solutions. Banrural, cuenta monetaria 03968500331486, Ronaldo Alexander Barrientos Méndez."
+                      />
+                    </div>
+                  )}
 
                   <section className="quote-pro-info-grid">
                     <article className="quote-pro-service-card">

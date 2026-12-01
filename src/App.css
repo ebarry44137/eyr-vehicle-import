@@ -9907,3 +9907,13 @@ nav {
 @media (prefers-reduced-motion: reduce) {
   .customs-photo-copy-confirmed { animation: none; }
 }
+
+.quote-preview .quote-deposit-accounts {
+  margin: 0 26px 14px;
+}
+
+.quote-preview .quote-deposit-accounts img {
+  display: block;
+  width: 100%;
+  height: auto;
+}

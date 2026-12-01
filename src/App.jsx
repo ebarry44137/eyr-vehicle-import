@@ -7486,10 +7486,10 @@ Quisiera coordinar con ustedes los siguientes pasos para iniciar la gestión de 
 
             <nav className="ce-tabs" aria-label="Secciones de Control Aduanal">
               {[
-                ["cases", "Expedientes"], ["expenses", "Registro de Gastos"],
-                ...(["ADMIN", "OPERADOR"].includes(internalRole)
-                  ? [["pending", "Gestiones pendientes"], ["reports", "Estatus de gestiones"]]
-                  : []),
+                ...(["ADMIN", "OPERADOR"].includes(internalRole) ? [["pending", "Gestiones Pendientes"]] : []),
+                ["cases", "Expedientes"],
+                ["expenses", "Registro de Gastos"],
+                ...(["ADMIN", "OPERADOR"].includes(internalRole) ? [["reports", "Estatus de Gestiones"]] : []),
               ].map(([tab, label]) => (
                 <button key={tab} aria-pressed={customsTab === tab} onClick={() => setCustomsTab(tab)}>{label}</button>
               ))}

@@ -9,6 +9,7 @@ const creatorEmbed = `<!doctype html>
 <style>
   body { margin: 0; color: #fff; background: #101e2d; font: 16px system-ui, sans-serif; }
   blockquote { margin: 0 auto; max-width: 720px; }
+  iframe { display: block; width: 100% !important; height: 100vh !important; border: 0; }
   a { color: #ffad45; }
 </style>
 <blockquote class="tiktok-embed" cite="${profileUrl}"
@@ -24,7 +25,7 @@ export default function TikTokShowcase() {
       <div className="ec-wrap ec-tiktok-layout">
         <div>
           <p className="ec-eyebrow">EYR SOLUTIONS EN TIKTOK</p>
-          <h2 id="ec-tiktok-title">Últimos videos de EyR</h2>
+          <h2 id="ec-tiktok-title">Últimos videos <br />de EyR</h2>
           <a className="ec-button ec-button-orange" href={profileUrl} target="_blank" rel="noopener noreferrer">
             Ver perfil en TikTok <span aria-hidden="true">↗</span>
           </a>

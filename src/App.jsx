@@ -1,3 +1,6 @@
+import QuoteVerificationAdmin from "./modules/quote-verification/QuoteVerificationAdmin";
+import { abbreviatedName, appendQuoteVerification, issueQuoteVerification } from "./modules/quote-verification/quoteVerification";
+import "./modules/quote-verification/quoteVerification.css";
 // V39.9.18.9.4 · CRM PRO REVIEW BRIDGE
 // V39.9.18.9.3 · FLETE EDITABLE POR COTIZACIÓN
 import depositAccountsImage from "./assets/cuentas-para-depositar.png";
@@ -4539,35 +4542,57 @@ async function openCustomsDetail(item) {
     }
   }
 
+  async function captureQuoteImage(folio, node, verificationData, waitForLogo = false) {
+    if (quoteRef.current !== node || node.dataset.verificationTotals !== verificationData) {
+      throw new Error("La cotización cambió mientras se generaba. Volvé a descargarla.");
+    }
+    let issue;
+    if (["ADMIN", "OPERADOR"].includes(internalRole) && !isWhiteLabelClient) {
+      const identifier = String(vehicle?.vin || "").trim().toUpperCase();
+      const recipient = quoteRecipient?.name || crmOriginalQuoteBridge?.name;
+      issue = await issueQuoteVerification(supabase, {
+        p_folio: folio,
+        p_client_label: abbreviatedName(recipient),
+        p_vin_last: VIN_PATTERN.test(identifier) ? identifier.slice(-4) : null,
+        p_service: (result?.calculation_method || summary?.calculation_method) === "IMPORTER"
+          ? "importador" : quoteForm.include_freight ? "importacion" : "aduanas",
+        p_local_gtq: quoteGuatemalaTotal,
+        p_transport_usd: quoteForm.include_freight ? quoteTransportUsd : null,
+      });
+      issue.recipient = String(recipient || "").trim();
+    }
+    await waitForQuoteImages(node);
+    if (waitForLogo) await waitForVehicleLogoRaster(node);
+    if (quoteRef.current !== node || node.dataset.verificationTotals !== verificationData) {
+      throw new Error("La cotización cambió mientras se generaba. Volvé a descargarla.");
+    }
+
+    return html2canvas(node, {
+      scale: 2,
+      backgroundColor: "#f4f7fb",
+      useCORS: true,
+      logging: false,
+      windowWidth: 1440,
+      windowHeight: Math.max(1600, node.scrollHeight + (issue ? 220 : 0)),
+      onclone: async (doc, clone) => {
+        for (const property of ["width", "min-width", "max-width"]) {
+          clone.style.setProperty(property, "1040px", "important");
+        }
+        await appendQuoteVerification(clone, issue);
+      },
+    });
+  }
+
   async function downloadQuoteAndOpenWhatsApp() {
-    if (!quoteRef.current) return;
+    const node = quoteRef.current;
+    if (!node) return;
+    const verificationData = node.dataset.verificationTotals;
 
     try {
       setQuoteGenerating(true);
       const savedQuotation = await saveCurrentQuotation();
 
-      await waitForQuoteImages(quoteRef.current);
-
-      await waitForVehicleLogoRaster(quoteRef.current);
-
-      const canvas = await html2canvas(quoteRef.current, {
-        scale: 2,
-        backgroundColor: "#f4f7fb",
-        useCORS: true,
-        logging: false,
-        // V39.9.18.16: la captura usa un viewport fijo de escritorio.
-        // Evita que media queries del modal alteren la hoja al clonar el DOM.
-        windowWidth: 1440,
-        windowHeight: Math.max(1600, quoteRef.current.scrollHeight),
-        onclone: (clonedDocument) => {
-          const clonedQuote = clonedDocument.querySelector('.quote-preview.tenant-quote-preview');
-          if (clonedQuote) {
-            clonedQuote.style.setProperty('width', '1040px', 'important');
-            clonedQuote.style.setProperty('min-width', '1040px', 'important');
-            clonedQuote.style.setProperty('max-width', '1040px', 'important');
-          }
-        },
-      });
+      const canvas = await captureQuoteImage(savedQuotation?.quote_code || quoteNumber(), node, verificationData, true);
 
       const link = document.createElement("a");
       link.download = `Cotizacion-${vehicle?.vin || "EYR"}.png`;
@@ -4748,7 +4773,9 @@ async function openCustomsDetail(item) {
   }
 
   async function downloadQuoteImage() {
-    if (!quoteRef.current) return;
+    const node = quoteRef.current;
+    if (!node) return;
+    const verificationData = node.dataset.verificationTotals;
 
     try {
       setQuoteGenerating(true);
@@ -4759,38 +4786,21 @@ async function openCustomsDetail(item) {
         && !crmOriginalQuoteBridge?.leadId;
 
       // El modo manual admite una serie de maquinaria o un VIN vacío.
+      let savedQuotation;
+      const folio = quoteNumber();
       if (!manualExportOnly) {
         if (internalJobTitle === "DIGITADOR") {
           try {
-            await saveCurrentQuotation();
+            savedQuotation = await saveCurrentQuotation();
           } catch (saveErr) {
             console.error("DIGITADOR QUOTE PRE-SAVE ERROR:", saveErr);
           }
         } else {
-          await saveCurrentQuotation();
+          savedQuotation = await saveCurrentQuotation();
         }
       }
 
-      await waitForQuoteImages(quoteRef.current);
-
-      const canvas = await html2canvas(quoteRef.current, {
-        scale: 2,
-        backgroundColor: "#f4f7fb",
-        useCORS: true,
-        logging: false,
-        // V39.9.18.16: la captura usa un viewport fijo de escritorio.
-        // Evita que media queries del modal alteren la hoja al clonar el DOM.
-        windowWidth: 1440,
-        windowHeight: Math.max(1600, quoteRef.current.scrollHeight),
-        onclone: (clonedDocument) => {
-          const clonedQuote = clonedDocument.querySelector('.quote-preview.tenant-quote-preview');
-          if (clonedQuote) {
-            clonedQuote.style.setProperty('width', '1040px', 'important');
-            clonedQuote.style.setProperty('min-width', '1040px', 'important');
-            clonedQuote.style.setProperty('max-width', '1040px', 'important');
-          }
-        },
-      });
+      const canvas = await captureQuoteImage(savedQuotation?.quote_code || folio, node, verificationData);
 
       const link = document.createElement("a");
       link.download = `Cotizacion-${manualExportOnly ? "EYR" : vehicle?.vin || "EYR"}.png`;
@@ -4798,7 +4808,7 @@ async function openCustomsDetail(item) {
       link.click();
     } catch (err) {
       console.error(err);
-      setError("No fue posible generar la imagen de la cotización.");
+      setError(err?.message || "No fue posible generar la imagen de la cotización.");
     } finally {
       setQuoteGenerating(false);
     }
@@ -9763,6 +9773,10 @@ Quisiera coordinar con ustedes los siguientes pasos para iniciar la gestión de 
               </div>
             </section>
 
+            {isSystemAdmin && !isWhiteLabelClient && tenantOrganization?.slug === "eyr-solutions" && (
+              <QuoteVerificationAdmin db={supabase} />
+            )}
+
             {quotationError && <div className="error-box">{quotationError}</div>}
 
             <section className="quotation-history-card">
@@ -11331,7 +11345,7 @@ Quisiera coordinar con ustedes los siguientes pasos para iniciar la gestión de 
               </div>
 
               <div className="quote-preview-wrap">
-                <div className="quote-preview tenant-quote-preview" ref={quoteRef} style={{"--tenant-primary": tenantBranding?.primary_color || "#0A3458", "--tenant-secondary": tenantBranding?.secondary_color || "#E8A72D", "--tenant-accent": tenantBranding?.accent_color || "#F5D87F"}}>
+                <div className="quote-preview tenant-quote-preview" ref={quoteRef} data-verification-totals={JSON.stringify([quoteForm, vehicle?.vin, quoteGuatemalaTotal, quoteTransportUsd])} style={{"--tenant-primary": tenantBranding?.primary_color || "#0A3458", "--tenant-secondary": tenantBranding?.secondary_color || "#E8A72D", "--tenant-accent": tenantBranding?.accent_color || "#F5D87F"}}>
                   <header className="quote-sheet-header quote-pro-header">
                     <div className="quote-sheet-brand tenant-quote-brand-logo-only">
                       <div className="quote-sheet-logo tenant-quote-logo tenant-quote-logo-large">
@@ -11362,13 +11376,13 @@ Quisiera coordinar con ustedes los siguientes pasos para iniciar la gestión de 
 
                     <div className="quote-sheet-meta quote-pro-meta">
                       <span>Fecha</span>
-                      <strong>{new Date().toLocaleDateString("es-GT")}</strong>
+                      <strong data-quote-issued-date>{new Date().toLocaleDateString("es-GT")}</strong>
 
                       <span>Cotización #</span>
-                      <strong>{quoteNumber()}</strong>
+                      <strong data-quote-issued-folio>{quoteNumber()}</strong>
 
                       <span>Vigencia</span>
-                      <strong>15 días</strong>
+                      <strong data-quote-expiry>15 días</strong>
                     </div>
                   </header>
 

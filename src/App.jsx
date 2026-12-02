@@ -1,4 +1,5 @@
 import QuoteVerificationAdmin from "./modules/quote-verification/QuoteVerificationAdmin";
+import QuoteVerificationPreview from "./modules/quote-verification/QuoteVerificationPreview";
 import { abbreviatedName, appendQuoteVerification, issueQuoteVerification } from "./modules/quote-verification/quoteVerification";
 import "./modules/quote-verification/quoteVerification.css";
 // V39.9.18.9.4 · CRM PRO REVIEW BRIDGE
@@ -11527,6 +11528,7 @@ Quisiera coordinar con ustedes los siguientes pasos para iniciar la gestión de 
                     )}
                   </section>
 
+                  <div className={["ADMIN", "OPERADOR"].includes(internalRole) && !isWhiteLabelClient ? "quote-summary-with-verification" : undefined}>
                   <section className="quote-grand-summary quote-pro-summary">
                     <div>
                       <span>Total costos Guatemala</span>
@@ -11561,6 +11563,8 @@ Quisiera coordinar con ustedes los siguientes pasos para iniciar la gestión de 
                       </strong>
                     </div>
                   </section>
+                  {["ADMIN", "OPERADOR"].includes(internalRole) && !isWhiteLabelClient && <QuoteVerificationPreview />}
+                  </div>
 
                   {["ADMIN", "OPERADOR"].includes(internalRole) && !isWhiteLabelClient && (
                     <div className="quote-deposit-accounts">

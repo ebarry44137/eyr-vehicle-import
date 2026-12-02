@@ -1,6 +1,7 @@
 const officialUrl = "https://www.eyrsolutionsgt.com/verificar-cotizacion";
 export const quoteDateGT = value => new Date(value).toLocaleDateString("es-GT", { timeZone: "America/Guatemala" });
 export const formatVerificationCode = code => code.toUpperCase().match(/.{1,8}/g).join("-");
+export const createPreviewVerificationQr = () => verificationQr(officialUrl);
 
 export async function issueQuoteVerification(db, details) {
   const { data, error } = await db.rpc("eyr_issue_quote_verification", details);
@@ -79,6 +80,7 @@ async function verificationQr(url) {
 export async function appendQuoteVerification(clone, issue) {
   if (!issue) return;
   const doc = clone.ownerDocument;
+  const preview = clone.querySelector("[data-quote-verification-preview]");
   const section = doc.createElement("section");
   section.className = "quote-verification-document";
   const image = doc.createElement("img");
@@ -102,7 +104,7 @@ export async function appendQuoteVerification(clone, issue) {
     copy.append(recipient);
   }
   section.append(image, copy);
-  clone.querySelector(".quote-grand-summary").after(section);
+  preview.replaceWith(section);
   clone.querySelector("[data-quote-issued-date]").textContent = quoteDateGT(issue.issued_at);
   clone.querySelector("[data-quote-issued-folio]").textContent = issue.folio;
   clone.querySelector("[data-quote-expiry]").textContent = quoteDateGT(issue.expires_at);

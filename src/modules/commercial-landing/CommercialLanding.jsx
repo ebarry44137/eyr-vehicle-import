@@ -1,3 +1,4 @@
+import { recordSiteEvent, trackPublicLink } from "../site-statistics/useSiteStatistics";
 import { lazy, Suspense, useState } from "react";
 import { agencyEmails, agencySocialLinks, agencyHours } from "./agencyContact.js";
 import "./commercial-landing.css";
@@ -80,12 +81,13 @@ export default function CommercialLanding({ logo, whatsappNumber, settingsLoadin
       return;
     }
     const message = ["Hola, E&R Solutions. Quiero asesoría para mi importación.", `Nombre: ${name}`, `WhatsApp: ${phone}`, `Servicio: ${service}`, `Mi operación: ${String(data.get("operation") || "").trim() || "Me gustaría recibir orientación."}`].join("\n");
+    void recordSiteEvent("portada", "whatsapp");
     window.open(`https://wa.me/${number}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
     setFormMessage("Tu consulta está preparada. Completá el envío del mensaje en WhatsApp para contactar al equipo. Si no se abrió, permití la nueva pestaña y volvé a intentar.");
   }
 
   return (
-    <div className="eyr-commercial">
+    <div className="eyr-commercial" onClickCapture={event => trackPublicLink("portada", event)}>
       <a href="#contenido-comercial" className="ec-skip">Saltar al contenido</a>
       <header className="ec-header">
         <div className="ec-wrap ec-header-inner">

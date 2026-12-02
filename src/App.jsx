@@ -1,3 +1,5 @@
+import SiteStatistics from "./modules/site-statistics/SiteStatistics";
+import { recordSiteEvent, trackPublicLink, useSiteStatistics } from "./modules/site-statistics/useSiteStatistics";
 import QuoteVerificationAdmin from "./modules/quote-verification/QuoteVerificationAdmin";
 import QuoteVerificationPreview from "./modules/quote-verification/QuoteVerificationPreview";
 import { abbreviatedName, appendQuoteVerification, issueQuoteVerification } from "./modules/quote-verification/quoteVerification";
@@ -1063,6 +1065,7 @@ function App() {
   };
 
   const [siteMode, setSiteMode] = useState(routeFromPath);
+  useSiteStatistics(siteMode);
   const [customerAuthMode, setCustomerAuthMode] = useState("guest");
   const [customerAuthLoading, setCustomerAuthLoading] = useState(false);
   const [customerAuthError, setCustomerAuthError] = useState("");
@@ -5089,6 +5092,7 @@ async function openCustomsDetail(item) {
   const isTenantAdmin = ["OWNER", "ADMIN"].includes(tenantMembershipRole);
   const isWhiteLabelClient = isTenantMember && !["ADMIN", "OPERADOR"].includes(internalRole);
   const tenantOrganization = tenantContext?.organization || null;
+  const canReadSiteStatistics = isSystemAdmin && tenantOrganization?.slug === "eyr-solutions";
   const tenantBranding = tenantContext?.branding || null;
   const tenantBrandName = tenantBranding?.office_name || tenantOrganization?.name || "E&R VEHICLE IMPORT";
   const tenantTagline = tenantBranding?.tagline || (isWhiteLabelClient ? "COTIZADOR VEHICULAR" : "GLOBAL LOGISTIC");
@@ -5315,6 +5319,11 @@ async function openCustomsDetail(item) {
                   número de teléfono, información relacionada con solicitudes de cotización, vehículos,
                   VIN y comunicaciones enviadas a través de nuestros canales de atención.
                 </p>
+                <p>
+                  Para medir el uso del sitio público, agrupamos por día las visitas, el origen general
+                  del tráfico y los clics en enlaces seleccionados. Esos conteos no incluyen nombres,
+                  teléfonos, VIN ni identificadores de visitantes.
+                </p>
                 <h2>2. Uso de la información</h2>
                 <p>
                   Utilizamos la información para atender consultas, preparar y dar seguimiento a
@@ -5488,7 +5497,7 @@ Quisiera coordinar con ustedes los siguientes pasos para iniciar la gestión de 
     const whatsappConfigured = Boolean(normalizeWhatsAppNumber(appSettings.whatsapp_number));
 
     return (
-      <div className="customer-shell">
+      <div className="customer-shell" onClickCapture={event => trackPublicLink("cotizador", event)}>
         <header className="customer-topbar">
           <button className="public-brand public-brand-logo" onClick={() => navigateSite("/")}>
             <img src={eyrSolutionsLogo} alt="E&R Solutions Agencia Aduanal" />
@@ -6004,6 +6013,7 @@ Quisiera coordinar con ustedes los siguientes pasos para iniciar la gestión de 
                               className="whatsapp-action import-whatsapp-action"
                               onClick={async () => {
                                 await markImportRequest(publicResult?.customer_query_id || null);
+                                void recordSiteEvent("cotizador", "whatsapp");
                                 window.open(importWhatsAppUrl, "_blank", "noopener,noreferrer");
                               }}
                             >
@@ -6498,6 +6508,15 @@ Quisiera coordinar con ustedes los siguientes pasos para iniciar la gestión de 
             </button>
           )}
 
+          {canReadSiteStatistics && (
+            <button
+              className={`nav-item ${activeView === "site-statistics" ? "active" : ""}`}
+              onClick={() => setActiveView("site-statistics")}
+            >
+              <span aria-hidden="true">📊</span> Estadísticas web
+            </button>
+          )}
+
           {isSystemAdmin && (
             <button
               className={`nav-item ${activeView === "admin-center" ? "active" : ""}`}
@@ -6831,6 +6850,8 @@ Quisiera coordinar con ustedes los siguientes pasos para iniciar la gestión de 
               }
             }}
           />
+        ) : activeView === "site-statistics" && canReadSiteStatistics ? (
+          <SiteStatistics supabase={supabase} />
         ) : activeView === "admin-center" && isSystemAdmin ? (
           <AdminCenterPage supabase={supabase} />
         ) : activeView === "portal-clients" && canManagePortalClients ? (

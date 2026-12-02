@@ -1,6 +1,7 @@
 import { recordSiteEvent, trackPublicLink } from "../site-statistics/useSiteStatistics";
 import { lazy, Suspense, useState } from "react";
 import { agencyEmails, agencySocialLinks, agencyHours } from "./agencyContact.js";
+import TikTokShowcase from "./TikTokShowcase.jsx";
 import "./commercial-landing.css";
 
 const VehicleTrackingModal = lazy(() => import("../vehicle-tracking/VehicleTrackingModal.jsx"));
@@ -129,6 +130,7 @@ export default function CommercialLanding({ logo, whatsappNumber, settingsLoadin
           <div className="ec-service-grid">{services.map((item, index) => <article className="ec-service-card" key={item.name}><div className="ec-service-top"><span className="ec-service-index">0{index + 1}</span><Icon kind={["globe", "arrow", "document"][index]} /></div><h3>{item.name}</h3><p>{item.copy}</p><a href="#contacto" onClick={() => setService(item.name)}>Consultar servicio <Icon /></a></article>)}</div>
           <div className="ec-service-note"><span>¿Solo necesitás una parte del proceso?</span><a href="#contacto" onClick={() => setService("Necesito orientación")}>CONTANOS TU CASO <Icon /></a></div>
         </div></section>
+        <TikTokShowcase />
         <section className="ec-section ec-story" aria-labelledby="ec-story-title"><div className="ec-wrap">
           <div className="ec-section-heading"><div><p className="ec-eyebrow">VEHÍCULOS · LOGÍSTICA · ADUANAS</p><h2 id="ec-story-title">CADA ETAPA,<br /><em>CONECTADA.</em></h2></div><p>Desde la coordinación del transporte hasta la documentación en destino. Conocé las áreas en las que podemos acompañarte.</p></div>
           <div className="ec-story-grid"><article className="ec-story-tall"><img src={asset("port")} alt="Ilustración de un buque portacontenedores en puerto" loading="lazy" width="960" height="428" /><div><span>LOGÍSTICA INTERNACIONAL</span><h3>Unimos origen<br />y destino.</h3></div></article><article><img src={asset("transport")} alt="Imagen ilustrativa de transporte de vehículos" loading="lazy" width="960" height="640" /><div><span>TRANSPORTE DESDE USA</span><h3>Tu vehículo en movimiento.</h3></div></article><article className="ec-story-wide"><img src={asset("documents")} alt="Imagen ilustrativa de revisión de documentos de importación" loading="lazy" width="960" height="640" /><div><span>GESTIÓN ADUANAL</span><h3>Documentos con claridad.</h3></div></article></div>

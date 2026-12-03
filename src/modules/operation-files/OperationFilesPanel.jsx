@@ -21,8 +21,17 @@ const ICONS = {
 };
 
 
-async function sha256Hex(file) {
-  const buffer = await file.arrayBuffer();
+const UPLOAD_BUFFER_BYTES = 32 * 1024 * 1024;
+
+async function readUploadBytes(file) {
+  try {
+    return await file.arrayBuffer();
+  } catch {
+    throw new Error("El navegador no pudo leer este archivo. Guardalo en el dispositivo y volvé a seleccionarlo desde Archivos.");
+  }
+}
+
+async function sha256Hex(buffer) {
   const digest = await crypto.subtle.digest("SHA-256", buffer);
 
   return Array.from(new Uint8Array(digest))
@@ -226,7 +235,7 @@ export default function OperationFilesPanel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rows]);
 
-  async function uploadOneFile(file, { silent = false } = {}) {
+  async function uploadOneFile(file, { silent = false, prepared } = {}) {
     if (!file || !sourceId) {
       return {
         ok: false,
@@ -238,7 +247,9 @@ export default function OperationFilesPanel({
     try {
       // V39.6.20 · huella real del archivo.
       // Dos fotos con nombres distintos pero bytes idénticos tendrán el mismo SHA-256.
-      const contentSha256 = await sha256Hex(file);
+      if (prepared?.status === "rejected") throw prepared.reason;
+      const bytes = prepared ? prepared.value : await readUploadBytes(file);
+      const contentSha256 = await sha256Hex(bytes);
 
       const prep = await invoke({
         action: "upload_url",
@@ -256,7 +267,7 @@ export default function OperationFilesPanel({
         headers: {
           "Content-Type": file.type,
         },
-        body: file,
+        body: bytes,
       });
 
       if (!response.ok) {
@@ -394,22 +405,33 @@ export default function OperationFilesPanel({
     let success = 0;
     let failed = 0;
 
-    for (let i = 0; i < files.length; i += 1) {
-      const file = files[i];
-      const result = await uploadOneFile(file, { silent: true });
+    let offset = 0;
+    while (offset < files.length) {
+      const batch = [files[offset++]];
+      let batchBytes = batch[0].size;
+      while (offset < files.length && batch.length < 12 && batchBytes + files[offset].size <= UPLOAD_BUFFER_BYTES) {
+        const next = files[offset++];
+        batch.push(next);
+        batchBytes += next.size;
+      }
 
-      results.push(result);
+      // Read from the mobile picker before waiting on network requests for this batch.
+      const prepared = await Promise.allSettled(batch.map(readUploadBytes));
+      for (const [index, file] of batch.entries()) {
+        const result = await uploadOneFile(file, { silent: true, prepared: prepared[index] });
+        results.push(result);
 
-      if (result.ok) success += 1;
-      else failed += 1;
+        if (result.ok) success += 1;
+        else failed += 1;
 
-      setBulkResults([...results]);
-      setBulkProgress({
-        current: i + 1,
-        total: files.length,
-        success,
-        failed,
-      });
+        setBulkResults([...results]);
+        setBulkProgress({
+          current: results.length,
+          total: files.length,
+          success,
+          failed,
+        });
+      }
     }
 
     if (success > 0) {

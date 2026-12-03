@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import html2canvas from "html2canvas";
+import { renderToStaticMarkup } from "react-dom/server";
+import printStyles from "./dailyCustoms.css?inline";
 import CustomerAutocomplete from "../customers/CustomerAutocomplete";
 import "./dailyCustoms.css";
 
@@ -175,7 +177,7 @@ function reportRows(report) {
   return [...report.cases, ...preliminary];
 }
 
-function ReportImage({ report, capture }) {
+function ReportImage({ report, capture, forPrint = false }) {
   const rows = reportRows(report);
   const closed = rows.filter(item => item.closed);
   const current = rows.filter(item => !item.closed);
@@ -206,6 +208,10 @@ function ReportImage({ report, capture }) {
       {!!blockers.length && <aside><h3>Bloqueos que requieren atención</h3>
         {blockers.map(item => <p key={item.id}>{item.code} · {item.blocker}</p>)}
       </aside>}
+      {forPrint && <section className="daily-report-observations">
+        <h3>Observaciones</h3>
+        <div></div><div></div><div></div><div></div>
+      </section>}
     </div>
     <footer>Preparado por {report.sender || "Equipo de Control Aduanal"} · Hora de Guatemala</footer>
   </div>;
@@ -250,6 +256,40 @@ export function DailyCustoms({ db, reportId, onSelect }) {
     finally { setBusy(false); }
   }
 
+  const reportToPrint = published?.snapshot || draft;
+
+  function printReport() {
+    const preview = window.open("", "_blank");
+    if (!preview) {
+      setMessage("Permití las ventanas emergentes para abrir la impresión.");
+      return;
+    }
+    preview.opener = null;
+    preview.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <title>Estatus diario de gestiones · EyR</title>
+      <style>${printStyles}
+        body { max-width: 900px; margin: 16px auto; padding: 0 12px; font: 16px Arial, sans-serif; }
+        .daily-report { width: 100%; }
+        .daily-report-letterhead { height: auto; aspect-ratio: 900 / 265; }
+        .daily-report-brand img { width: 100%; }
+        .daily-report-observations { break-inside: avoid; }
+        .daily-report-observations div { height: 8mm; border-bottom: 1px solid #8194a7; }
+        #print { margin-bottom: 12px; padding: 8px 12px; }
+        @page { size: letter portrait; margin: 12mm; }
+        @media print {
+          body { margin: 0; padding: 0; }
+          #print { display: none; }
+          .daily-report { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+          .daily-report header, .daily-report article, .daily-report aside { break-inside: avoid; }
+          .daily-report h3 { break-after: avoid; }
+        }
+      </style></head><body><button id="print" type="button">Imprimir / Guardar PDF</button>
+      ${renderToStaticMarkup(<ReportImage report={reportToPrint} forPrint />)}</body></html>`);
+    preview.document.close();
+    preview.document.getElementById("print").addEventListener("click", () => preview.print());
+  }
+
   const alreadySent = history.find(entry => entry.date === draft?.date);
   return <section className="daily-customs-panel">
     <h2>Estatus de gestiones</h2>
@@ -258,6 +298,7 @@ export function DailyCustoms({ db, reportId, onSelect }) {
         <option value="">Estatus de hoy</option>
         {history.map(entry => <option key={entry.id} value={entry.id}>{dateLabel(entry.date)}</option>)}
       </select></label>
+      {reportToPrint && <button type="button" disabled={busy} onClick={printReport}>Imprimir estatus</button>}
       {published && <a href={published.png} download={`EyR-Estatus-${published.snapshot.date}.png`}>Descargar PNG</a>}
       {!reportId && draft && (alreadySent
         ? <button onClick={() => onSelect(alreadySent.id)}>Ver estatus enviado</button>

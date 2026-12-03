@@ -203,15 +203,16 @@ function ReportImage({ report, capture, forPrint = false }) {
             {!!item.advances.length && <p><b>Avances de hoy</b> · {item.advances.join(" · ")}</p>}
             {!item.closed && item.next_step && <p><b>Siguiente</b> · {item.next_step}{item.next_date && " · " + item.next_date}</p>}
             {!item.closed && item.responsible && <p><b>Responsable</b> · {item.responsible}</p>}
+            {forPrint && <div className="daily-report-observations">
+              <b>Observaciones</b>
+              <div aria-hidden="true"></div>
+              <div aria-hidden="true"></div>
+            </div>}
           </article>)}
         </section>)}
       {!!blockers.length && <aside><h3>Bloqueos que requieren atención</h3>
         {blockers.map(item => <p key={item.id}>{item.code} · {item.blocker}</p>)}
       </aside>}
-      {forPrint && <section className="daily-report-observations">
-        <h3>Observaciones</h3>
-        <div></div><div></div><div></div><div></div>
-      </section>}
     </div>
     <footer>Preparado por {report.sender || "Equipo de Control Aduanal"} · Hora de Guatemala</footer>
   </div>;
@@ -273,7 +274,7 @@ export function DailyCustoms({ db, reportId, onSelect }) {
         .daily-report { width: 100%; }
         .daily-report-letterhead { height: auto; aspect-ratio: 900 / 265; }
         .daily-report-brand img { width: 100%; }
-        .daily-report-observations { break-inside: avoid; }
+        .daily-report-observations { margin-top: 12px; break-inside: avoid; }
         .daily-report-observations div { height: 8mm; border-bottom: 1px solid #8194a7; }
         #print { margin-bottom: 12px; padding: 8px 12px; }
         @page { size: letter portrait; margin: 12mm; }

@@ -198,6 +198,9 @@ function ReportImage({ report, capture, forPrint = false }) {
           {items.map(item => <article key={item.id}>
             <small>{item.code} · {item.client_name}</small>
             <h4>{item.vehicle || "Vehículo sin identificar"}</h4>
+            <p><b>VIN:</b> {item.vin || "Sin registrar"} · <b>DUCA:</b> {
+              item.duca_correlative_number || "No disponible en el estatus"
+            }</p>
             <strong>{item.closed ? "Gestión completada" : item.status}</strong>
             {item.closed && (item.completed_by || item.completed_time) && <p>Entrega registrada{item.completed_by && " por " + item.completed_by}{item.completed_time && " · " + item.completed_time}</p>}
             {!!item.advances.length && <p><b>Avances de hoy</b> · {item.advances.join(" · ")}</p>}

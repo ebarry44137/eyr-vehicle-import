@@ -60,7 +60,10 @@ export default function ExecutiveBusinessSummary({onNavigate,isAdmin=false}){
  },[year,isAdmin]);
 
  const merged=useMemo(()=>{const map=new Map();[...accounts,...historical].map(account).forEach(r=>{const k=String(r.id||r.name).toUpperCase();const p=map.get(k)||{...r,billed:0,paid:0,pending:0,count:0};p.billed+=r.billed;p.paid+=r.paid;p.pending+=r.pending;p.count+=r.count;map.set(k,p);});return[...map.values()];},[accounts,historical]);
- const top=useMemo(()=>[...merged].filter(r=>r.count>0||r.billed>0).sort((a,b)=>(b.count-a.count)||(b.billed-a.billed)).slice(0,7),[merged]);
+ const top = useMemo(() => merged
+  .filter(client => client.paid > 0)
+  .sort((a, b) => b.paid - a.paid || a.name.localeCompare(b.name, "es"))
+  .slice(0, 7), [merged]);
  const monthly=useMemo(()=>{const rows=MONTHS.map((label,month)=>({label,month,declarations:0,customs:0,expenses:0}));declarations.forEach(r=>{const m=mOf(r?.declaration_date||r?.created_at);if(m>=0)rows[m].declarations++;});customs.forEach(r=>{const m=mOf(r?.notice_date||r?.created_at);if(m>=0)rows[m].customs++;});expenses.forEach(r=>{const m=mOf(r?.expense_date||r?.created_at);if(m>=0)rows[m].expenses+=n(r?.amount_gtq);});return rows;},[declarations,customs,expenses]);
  const groups=useMemo(()=>{const map=new Map();expenses.forEach(r=>{const k=String(r?.category||"OTROS").toUpperCase();map.set(k,(map.get(k)||0)+n(r?.amount_gtq));});return[...map.entries()].map(([name,amount])=>({name,amount})).sort((a,b)=>b.amount-a.amount).slice(0,6);},[expenses]);
 
@@ -82,7 +85,19 @@ export default function ExecutiveBusinessSummary({onNavigate,isAdmin=false}){
   </div>
   <div className="eyr-exec-grid eyr-exec-grid-admin">
    <article className="eyr-exec-panel eyr-exec-monthly"><div className="eyr-exec-panel-head"><div><small>PRODUCCIÓN MENSUAL</small><h3>Declaraciones + Control Aduanal</h3></div><button type="button" onClick={()=>onNavigate?.("finance")}>Ver Finanzas →</button></div><div className="eyr-exec-month-bars">{monthly.map(m=>{const t=m.declarations+m.customs;return <div className="eyr-exec-month" key={m.label}><div className="eyr-exec-bar-area" title={`${m.label}: ${t} gestiones`}><span style={{height:`${Math.max(4,(t/maxOps)*100)}%`}}/></div><strong>{m.label}</strong><small>{t}</small><em>D {m.declarations} · C {m.customs}</em></div>;})}</div><div className="eyr-exec-legend"><span><i/> Altura = total de gestiones</span><span>D = Declaraciones · C = Control Aduanal</span></div></article>
-   <article className="eyr-exec-panel"><div className="eyr-exec-panel-head"><div><small>PRODUCCIÓN</small><h3>Clientes principales</h3></div></div><div className="eyr-exec-list">{top.map((c,i)=><div key={`${c.id}-${i}`}><span className="rank">{i+1}</span><p><strong>{c.name}</strong><small>{c.count} gestiones · Pend. {q(c.pending)}</small></p><b>{q(c.billed)}</b></div>)}{!top.length&&<p className="eyr-exec-empty">Sin datos disponibles.</p>}</div></article>
+   <article className="eyr-exec-panel">
+    <div className="eyr-exec-panel-head">
+     <div><small>COBROS ACUMULADOS</small><h3>Clientes con mayores cobros</h3></div>
+    </div>
+    <div className="eyr-exec-list">
+     {top.map((client, index) => <div key={client.id || client.name}>
+      <span className="rank">{index + 1}</span>
+      <p><strong>{client.name}</strong><small>{client.count} gestiones · Pend. {q(client.pending)}</small></p>
+      <b>{q(client.paid)}</b>
+     </div>)}
+     {!top.length && <p className="eyr-exec-empty">{loading ? "Cargando cobros…" : "Sin cobros disponibles."}</p>}
+    </div>
+   </article>
    <article className="eyr-exec-panel"><div className="eyr-exec-panel-head"><div><small>DISTRIBUCIÓN DE EGRESOS</small><h3>¿En qué se está gastando?</h3></div></div><div className="eyr-exec-list eyr-exec-expenses">{groups.map(g=><div key={g.name}><p><strong>{g.name}</strong></p><b>{q(g.amount)}</b></div>)}{!groups.length&&<p className="eyr-exec-empty">Sin egresos registrados.</p>}</div></article>
   </div>
    <div className="eyr-exec-footnote"><span>🔐</span><p><strong>Vista administrativa.</strong> Facturación, costos, gastos y utilidad corresponden al año seleccionado. La liquidez usa el mismo estado BANK/checkpoint de Finanzas PRO: saldo bancario actual menos compromisos pendientes.</p></div>

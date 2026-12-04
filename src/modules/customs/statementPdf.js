@@ -5,9 +5,9 @@ const navy = "#092E4C", gold = "#EE9618", ink = "#142F43", slate = "#536878";
 const formatDate = iso => String(iso || "").split("-").reverse().join("/");
 const money = cents => currency(cents / 100).replace(/\s/g, " ");
 
-export function statementPdf(record, data, stationery, date) {
+export function statementPdf(record, data, stationery, date, grouped) {
   const doc = new jsPDF({ unit: "pt", format: "letter", compress: true });
-  const summary = caseStatement(record, data);
+  const summary = caseStatement(record, data, grouped);
   const left = 38, right = 574, bottom = 632;
   let y = 0;
 

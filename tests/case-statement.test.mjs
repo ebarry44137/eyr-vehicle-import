@@ -34,3 +34,23 @@ test("0081 cubre gestión primero y el siguiente abono cubre almacenaje parcialm
  assert.deepEqual(s.receipts.at(-1).allocations.map(a=>a.amount),[24000,6000]);
  assert.equal(s.balance,14000);
 });
+
+test("agrupa el cargo base del importador y conserva los gastos adicionales y el saldo", () => {
+ const record = {importer_id:"importer-1",document_collection_gtq:300,port_expenses_gtq:3500,professional_fees_gtq:850};
+ const data = {billed:2170,extras:320,expenses:[
+   {id:"crane",concept:"Grúa",amount:200,source:"BANK"},
+   {id:"storage",concept:"Almacenaje",amount:120,source:"BANK"}
+ ],payments:[{amount:1900}]};
+ const summary = caseStatement(record,data);
+ assert.deepEqual(summary.lines.map(({label,charge,paid}) => [label,charge,paid]),[
+   ["Gestión aduanal acordada",185000,185000],["Grúa",20000,5000],["Almacenaje",12000,0]
+ ]);
+ assert.equal(summary.balance,27000);
+});
+
+test("permite elegir el formato sin cambiar el vínculo del importador", () => {
+ const record = {document_collection_gtq:300,port_expenses_gtq:1550};
+ const data = {billed:1850,extras:0,expenses:[],payments:[]};
+ assert.deepEqual(caseStatement(record,data,true).lines.map(row => row.label),["Gestión aduanal acordada"]);
+ assert.equal(caseStatement({...record,importer_id:"importer-1"},data,false).lines.length,2);
+});

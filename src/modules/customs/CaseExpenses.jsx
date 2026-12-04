@@ -35,7 +35,7 @@ export function CaseExpenses({ db, onStatement }) {
     if (record) return;
     let active = true;
     const timer = setTimeout(async () => {
-      let query = db.from("customs_cases").select("id,case_code,client_name,vin,model_year,make,model,vehicle_model,document_collection_gtq,port_expenses_gtq,professional_fees_gtq,other_charges_gtq,other_charges_note,crane_usd").order("created_at",{ascending:false}).limit(15);
+      let query = db.from("customs_cases").select("id,case_code,client_name,importer_id,vin,model_year,make,model,vehicle_model,document_collection_gtq,port_expenses_gtq,professional_fees_gtq,other_charges_gtq,other_charges_note,crane_usd").order("created_at",{ascending:false}).limit(15);
       const term = search.trim().replace(/[^\p{L}\p{N} &-]/gu," ");
       if (term) query = query.or(["case_code","client_name","vin"].map(k => k+".ilike.%"+term+"%").join(","));
       const {data,error} = await query;
@@ -103,6 +103,7 @@ export function CaseExpenses({ db, onStatement }) {
 export function StatementDialog({db,record,onClose,canClassify}) {
   const dialog=useRef(null);
   const [documentOutput,setDocumentOutput]=useState(null);
+  const [grouped,setGrouped]=useState(() => Boolean(record.importer_id));
   const [data,setData]=useState(null),[error,setError]=useState(""),[busy,setBusy]=useState(false);
   useEffect(()=>{dialog.current.showModal();},[]);
   useEffect(()=>{
@@ -125,7 +126,7 @@ export function StatementDialog({db,record,onClose,canClassify}) {
       setNotice("Abono revertido. El estado de cuenta está actualizado.");
     }catch(err){setError(err.message);}finally{setBusy(false);}
   }
-  const summary=data && caseStatement(record,data);
+  const summary=data && caseStatement(record,data,grouped);
   async function output(download){
     if(!documentOutput)return;
     if(download){documentOutput.pdf.save(statementFilename(record));return;}
@@ -151,7 +152,15 @@ export function StatementDialog({db,record,onClose,canClassify}) {
   return <dialog className="ce-dialog" ref={dialog} onCancel={onClose} aria-label="Estado de cuenta">
     <header><strong>Estado de cuenta</strong><button onClick={onClose} aria-label="Cerrar estado de cuenta">✕</button></header>
     {error && <p role="alert">{error}</p>}{!data && !error && <p>Cargando movimientos…</p>}
-    {summary && <><React.Suspense fallback={<p>Preparando documento…</p>}><StatementPages record={record} data={data} date={today()} onReady={setDocumentOutput}/></React.Suspense>
+    {summary && <><label>Formato del estado de cuenta{" "}
+      <select value={grouped ? "grouped" : "detailed"} onChange={event=>{
+        setDocumentOutput(null);
+        setGrouped(event.target.value === "grouped");
+      }}>
+        <option value="detailed">Detallado</option>
+        <option value="grouped">Resumido · Gestión aduanal acordada</option>
+      </select>
+    </label><React.Suspense fallback={<p>Preparando documento…</p>}><StatementPages key={String(grouped)} grouped={grouped} record={record} data={data} date={today()} onReady={setDocumentOutput}/></React.Suspense>
     {canClassify && data.payments.length>0 && <details><summary>Administrar abonos del cliente</summary>
       {data.payments.map(p=><div key={p.id}><span>{day(p.date)} · {currency(p.amount)} </span>
         <button type="button" disabled={busy} onClick={()=>{setReversing(p);setReason("");setNotice("");}}>Revertir abono</button></div>)}

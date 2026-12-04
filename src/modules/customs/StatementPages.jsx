@@ -4,7 +4,7 @@ import * as pdfjs from "pdfjs-dist";
 import worker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 pdfjs.GlobalWorkerOptions.workerSrc = worker;
 
-export default function StatementPages({record,data,date,onReady}) {
+export default function StatementPages({record,data,date,onReady,grouped}) {
   const [pages,setPages]=useState([]);
   const [error,setError]=useState("");
   useEffect(()=>{
@@ -14,7 +14,7 @@ export default function StatementPages({record,data,date,onReady}) {
     async function render(){
       const response=await fetch("/branding/formato-caratula-carta-eyr.png",{signal:controller.signal});
       if(!response.ok)throw new Error("No se pudo cargar el membrete.");
-      const pdf=statementPdf(record,data,new Uint8Array(await response.arrayBuffer()),date);
+      const pdf=statementPdf(record,data,new Uint8Array(await response.arrayBuffer()),date,grouped);
       if(!active)return;
       task=pdfjs.getDocument({data:pdf.output("arraybuffer"),useSystemFonts:true});
       const documentPdf=await task.promise;
@@ -30,7 +30,7 @@ export default function StatementPages({record,data,date,onReady}) {
     }
     render().catch(e=>{if(active)setError(e.message);}).finally(()=>task?.destroy());
     return ()=>{active=false;controller.abort();};
-  },[record,data,date,onReady]);
+  },[record,data,date,onReady,grouped]);
   if(error)return <p role="alert">{error}</p>;
   return <div className="ce-pages">{pages.length ? pages.map((src,i)=><img key={i} src={src} alt={"Estado de cuenta "+record.case_code+", página "+(i+1)}/>) : <p>Preparando estado de cuenta…</p>}</div>;
 }

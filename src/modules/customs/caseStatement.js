@@ -14,7 +14,7 @@ export function statementFilename(record) {
 export const currency = value => new Intl.NumberFormat("es-GT", { style: "currency", currency: "GTQ" }).format(value);
 const cents = value => Math.round(Number(value || 0) * 100);
 
-export function caseStatement(record, data) {
+export function caseStatement(record, data, grouped = Boolean(record.importer_id)) {
   const lines = [
     ["collection", "Recolección de documentos", record.document_collection_gtq],
     ["port", "Gastos de puerto", record.port_expenses_gtq],
@@ -36,6 +36,10 @@ export function caseStatement(record, data) {
     if (discount) lines.push({ id: "discount", label: "Descuento adicional", charge: -discount, paid: 0 });
   }
   if (adjustment > 0) lines.push({ id: "agreement", label: lines.length ? "Ajuste al total acordado" : "Gestión aduanal acordada", charge: adjustment, paid: 0 });
+  if (grouped && lines.length) {
+    const agreedCharge = lines.reduce((sum, row) => sum + row.charge, 0);
+    lines.splice(0, lines.length, { id: "agreement", label: "Gestión aduanal acordada", charge: agreedCharge, paid: 0 });
+  }
   for (const item of data.expenses) {
     const charge = cents(item.amount);
     lines.push({ id: item.id, label: item.concept, date: item.date, charge, paid: item.source === "DIRECT" ? charge : 0 });

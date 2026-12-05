@@ -1,0 +1,5 @@
+.weekly-dispatch-table { overflow-x: auto; }
+.weekly-dispatch-table table { width: 100%; border-collapse: collapse; }
+.weekly-dispatch-table th, .weekly-dispatch-table td { padding: 0.65rem; text-align: left; border-bottom: 1px solid #dce5ee; }
+.weekly-dispatch-table th { background: #eef3f7; }
+.weekly-dispatch-table td:nth-child(n+4) { white-space: nowrap; }

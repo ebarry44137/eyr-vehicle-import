@@ -1,3 +1,4 @@
+import WeeklyDispatchReport from "./modules/customs/WeeklyDispatchReport";
 import SiteStatistics from "./modules/site-statistics/SiteStatistics";
 import { recordSiteEvent, trackPublicLink, useSiteStatistics } from "./modules/site-statistics/useSiteStatistics";
 import QuoteVerificationAdmin from "./modules/quote-verification/QuoteVerificationAdmin";
@@ -5092,6 +5093,7 @@ async function openCustomsDetail(item) {
   const isTenantAdmin = ["OWNER", "ADMIN"].includes(tenantMembershipRole);
   const isWhiteLabelClient = isTenantMember && !["ADMIN", "OPERADOR"].includes(internalRole);
   const tenantOrganization = tenantContext?.organization || null;
+  const canViewWeeklyDispatch = tenantOrganization?.slug === "eyr-solutions" && ["ADMIN", "OPERADOR"].includes(internalRole);
   const canReadSiteStatistics = isSystemAdmin && tenantOrganization?.slug === "eyr-solutions";
   const tenantBranding = tenantContext?.branding || null;
   const tenantBrandName = tenantBranding?.office_name || tenantOrganization?.name || "E&R VEHICLE IMPORT";
@@ -7525,6 +7527,7 @@ Quisiera coordinar con ustedes los siguientes pasos para iniciar la gestión de 
                 ...(["ADMIN", "OPERADOR"].includes(internalRole) ? [["pending", "Gestiones Pendientes"]] : []),
                 ["cases", "Expedientes"],
                 ["expenses", "Registro de Gastos"],
+                ...(canViewWeeklyDispatch ? [["weekly-dispatch", "Despachos semanales"]] : []),
                 ...(["ADMIN", "OPERADOR"].includes(internalRole) ? [["reports", "Estatus de Gestiones"]] : []),
               ].map(([tab, label]) => (
                 <button key={tab} aria-pressed={customsTab === tab} onClick={() => setCustomsTab(tab)}>{label}</button>
@@ -7538,6 +7541,8 @@ Quisiera coordinar con ustedes los siguientes pasos para iniciar la gestión de 
                 openCustomsDetail(data);
                 await loadCustomsCases("");
               }} />
+            ) : customsTab === "weekly-dispatch" && canViewWeeklyDispatch ? (
+              <WeeklyDispatchReport db={supabase} isAdmin={internalRole === "ADMIN"} />
             ) : customsTab === "reports" ? (
               <DailyCustoms key={customsReportId} db={supabase} reportId={customsReportId} onSelect={setCustomsReportId} />
             ) : customsTab === "expenses" ? <CaseExpenses db={supabase} onStatement={setStatementCase}/> : <>

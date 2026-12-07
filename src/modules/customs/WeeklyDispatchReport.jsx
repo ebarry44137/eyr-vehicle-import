@@ -14,13 +14,14 @@ function mondayFor(day) {
 
 function DispatchTable({ rows, monthly }) {
   return <table>
-    <thead><tr>{monthly && <th>Fecha de pago</th>}<th>Salida de puerto</th><th>Expediente / vehículo</th><th>Empleado</th>{!monthly && <th>Cargo</th>}<th>Pagado</th>{!monthly && <th>Pendiente</th>}</tr></thead>
+    <thead><tr>{monthly && <th>Fecha de pago</th>}<th>Salida de puerto</th><th>Expediente / vehículo</th><th>Cliente</th><th>Empleado</th>{!monthly && <th>Cargo</th>}<th>Pagado</th>{!monthly && <th>Pendiente</th>}</tr></thead>
     <tbody>{rows.map(row => <tr key={row.id}>
       {monthly && <td>{dayLabel(row.payment_date)}</td>}
       <td>{dayLabel(row.exit_date)}</td>
       <td>{row.case_code} · {row.vehicle}<br />VIN {row.vin || "—"}</td>
+      <td>{row.client_name?.trim() || "—"}</td>
       <td>{row.employee_name}</td>
-      {!monthly && <td>{currency(row.charge)}</td>}<td>{currency(row.paid)}</td>{!monthly && <td>{currency(row.pending)}</td>}
+      {!monthly && <td className="weekly-dispatch-amount">{currency(row.charge)}</td>}<td className="weekly-dispatch-amount">{currency(row.paid)}</td>{!monthly && <td className="weekly-dispatch-amount">{currency(row.pending)}</td>}
     </tr>)}</tbody>
   </table>;
 }

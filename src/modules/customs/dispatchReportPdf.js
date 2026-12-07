@@ -10,8 +10,8 @@ export function dispatchReportPdf({ rows, monthly, title, range, summary, statio
   const x = 38;
   const width = 536;
   const columns = monthly
-    ? [["Fecha de pago", 76], ["Salida de puerto", 84], ["Expediente / vehículo", 204], ["Empleado", 90], ["Pagado", 82]]
-    : [["Salida de puerto", 82], ["Expediente / vehículo", 154], ["Empleado", 84], ["Cargo", 68], ["Pagado", 68], ["Pendiente", 80]];
+    ? [["Fecha de pago", 68], ["Salida de puerto", 75], ["Expediente / vehículo", 145], ["Cliente", 108], ["Empleado", 72], ["Pagado", 68]]
+    : [["Salida de puerto", 70], ["Expediente / vehículo", 120], ["Cliente", 105], ["Empleado", 72], ["Cargo", 55], ["Pagado", 55], ["Pendiente", 59]];
   let y;
 
   function page() {
@@ -38,11 +38,12 @@ export function dispatchReportPdf({ rows, monthly, title, range, summary, statio
     doc.setFont("helvetica", "normal").setFontSize(9);
     const vehicleColumn = monthly ? 2 : 1;
     const vehicle = doc.splitTextToSize([row.case_code, row.vehicle, "VIN " + (row.vin || "—")].join("\n"), columns[vehicleColumn][1] - 10);
-    const employee = doc.splitTextToSize(row.employee_name || "—", columns[vehicleColumn + 1][1] - 10);
+    const client = doc.splitTextToSize(row.client_name?.trim() || "—", columns[vehicleColumn + 1][1] - 10);
+    const employee = doc.splitTextToSize(row.employee_name || "—", columns[vehicleColumn + 2][1] - 10);
     const values = monthly
-      ? [date(row.payment_date), date(row.exit_date), vehicle, employee, money(row.paid)]
-      : [date(row.exit_date), vehicle, employee, money(row.charge), money(row.paid), money(row.pending)];
-    const height = Math.max(39, Math.max(vehicle.length, employee.length) * 11 + 12);
+      ? [date(row.payment_date), date(row.exit_date), vehicle, client, employee, money(row.paid)]
+      : [date(row.exit_date), vehicle, client, employee, money(row.charge), money(row.paid), money(row.pending)];
+    const height = Math.max(39, Math.max(vehicle.length, client.length, employee.length) * 11 + 12);
     if (y + height > 637) {
       doc.addPage();
       page();
@@ -52,7 +53,7 @@ export function dispatchReportPdf({ rows, monthly, title, range, summary, statio
     let cell = x;
     values.forEach((value, column) => {
       const size = columns[column][1];
-      if (column > vehicleColumn + 1) doc.text(value, cell + size - 5, y + 14, { align: "right" });
+      if (column > vehicleColumn + 2) doc.text(value, cell + size - 5, y + 14, { align: "right" });
       else doc.text(value, cell + 5, y + 14);
       cell += size;
     });

@@ -61,7 +61,7 @@ export default function YardImport({vehicle,onCustoms,onSaved}) {
     {stageLabel && <div className="yard-notice-buttons">
       {canNotify ? <a href={whatsappUrl} target="_blank" rel="noopener noreferrer"
         onClick={()=>{if(vaciado){setOpenedFor(who);setOpen(true);}}}>WhatsApp · {stageLabel}</a>
-        : <button type="button" disabled={busy} onClick={()=>{setOpen(true);setInfo('Guardá el contacto con código de país para abrir este aviso.');}}>WhatsApp · {stageLabel}<small>Guardar contacto</small></button>}
+        : <button type="button" disabled={busy} onClick={()=>{setOpen(true);setInfo('Guarda el contacto con código de país para abrir el aviso. Puedes registrar el avance aunque todavía no tengas sus datos.');}}>WhatsApp · {stageLabel}<small>Guardar contacto</small></button>}
     </div>}
     <button type="button" aria-expanded={open} disabled={busy} onClick={()=>{setOpen(!open);if(!open && !data)request('read');}}>Gestión de importación</button>
     {open && <div className="yard-import-body">
@@ -75,7 +75,7 @@ export default function YardImport({vehicle,onCustoms,onSaved}) {
         </form>
         <h3>Estado del vehículo · {stageLabel}</h3>
         {next && <div className="yard-import-actions"><label>Fecha del avance<input type="date" value={date} min={data.dates[data.stage]} max={today()} onChange={e=>setDate(e.target.value)}/></label>
-          <button disabled={busy || dirty || !contact.revision || !date} onClick={()=>request('advance',{stage:next[0],date})}>Registrar {next[1]}</button></div>}
+          <button disabled={busy || dirty || !date} onClick={()=>request('advance',{stage:next[0],date})}>Registrar {next[1]}</button></div>}
         <details><summary>Ver mensaje de WhatsApp</summary><p className="yard-import-text">{message}</p><button type="button" onClick={copyNotice}>Copiar mensaje</button></details>
         <div className="yard-import-actions">
           {vaciado && (contact.confirmed_at && data.case_id ? <button onClick={openExisting} disabled={busy}>Abrir expediente aduanal</button> : <button disabled={!canNotify || openedFor!==who} onClick={()=>request('handoff',{recipient:who})}>Confirmar envío y continuar a Control Aduanal</button>)}

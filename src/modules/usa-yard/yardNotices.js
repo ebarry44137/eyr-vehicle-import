@@ -11,12 +11,12 @@ export function noticeText(stage, name, vehicle) {
     LOADED_IN_CONTAINER:'Tu '+description+' ya fue cargado en el contenedor. Te avisaremos cuando salga hacia Guatemala.',
     DEPARTED_USA: [
       'Tu '+description+' ya salió de Estados Unidos rumbo a Guatemala. Te avisaremos cuando llegue el buque.',
-      'Para ir preparando la gestión, ¿nos puedes compartir el nombre completo, NIT, dirección fiscal (con municipio y departamento) y número de celular de la persona que recibirá el vehículo en Guatemala?',
+      'Para preparar el manifiesto y los documentos de importación, ¿nos puedes compartir estos datos y documentos de la persona que recibirá el vehículo en Guatemala?\n\n• Nombre completo, tal como aparece en el DPI.\n• Fotos legibles de ambos lados del DPI.\n• NIT.\n• Dirección fiscal completa, con municipio y departamento.\n• Número de celular.',
       '¡Gracias por tu apoyo!'
     ].join('\n\n'),
     ARRIVED_GUATEMALA: [
       'Tu '+description+' está arribando al puerto de Santo Tomás de Castilla. 🚢',
-      'Para preparar la documentación, ¿nos puedes enviar fotos legibles de ambos lados del DPI de quien recibirá el vehículo en Guatemala? Si todavía tienes pendiente enviarnos algún dato del destinatario, nos lo puedes compartir por aquí.',
+      'Te mantendremos al tanto del siguiente paso. Cuando el vehículo sea descargado del contenedor, te avisaremos por aquí.',
       '¡Gracias por tu apoyo!'
     ].join('\n\n'),
     EMPTIED: [

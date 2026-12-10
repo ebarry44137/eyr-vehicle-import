@@ -18,11 +18,12 @@ const services = [
   { name: "Gestión aduanal", image: "documents", copy: "Te orientamos con la documentación y los trámites aduanales en destino." },
 ];
 const steps = [
-  ["Contanos qué necesitás", "¿Ya tenés un vehículo o estás explorando opciones? Empecemos desde ahí."],
-  ["Revisamos tu operación", "Conocemos el origen, el destino y los servicios que necesitás."],
-  ["Coordinamos el servicio", "Definimos juntos el alcance y los siguientes pasos de tu importación."],
-  ["Te acompañamos en destino", "Damos seguimiento a la gestión y te orientamos durante el proceso."],
+  ["Yarda USA", "Recibimos el vehículo y documentamos su condición.", "transport"],
+  ["Embarque", "Coordinamos la carga y la salida hacia Guatemala.", "hero"],
+  ["Arribo a Guatemala", "Te avisamos cuando el buque llega a puerto.", "port"],
+  ["Aduana y entrega", "Gestionamos el despacho y coordinamos la entrega.", "documents"],
 ];
+const routePath = "M46 49 C116 1 161 108 233 77 S314 53 360 109";
 const questions = [
   ["¿Puedo consultar si aún no tengo un VIN?", "Sí. Contanos qué servicio necesitás y en qué etapa estás. Para consultar un vehículo en el cotizador, sí necesitás su VIN."],
   ["¿Ofrecen solo gestión aduanal?", "Sí. Podés consultar por gestión aduanal o por una operación que también incluya transporte y coordinación logística. Revisamos el alcance según tu caso."],
@@ -113,11 +114,19 @@ export default function CommercialLanding({ logo, whatsappNumber, settingsLoadin
         <div className="ec-splash" aria-hidden="true">
           <div className="ec-splash-content">
             <img src={logo} alt="" width="200" height="81" />
-            <div className="ec-splash-route">
-              <span>USA</span>
-              <span className="ec-splash-line" />
-              <span>Guatemala</span>
-            </div>
+            <svg className="ec-splash-map" viewBox="0 0 406 152" aria-hidden="true">
+              <path className="ec-splash-grid" d="M30 20h346M30 55h346M30 90h346M30 125h346M60 9v125M115 9v125M170 9v125M225 9v125M280 9v125M335 9v125" />
+              <path className="ec-splash-guide" d={routePath} />
+              <path className="ec-splash-draw" d={routePath} pathLength="1" />
+              <circle cx="46" cy="49" r="6" />
+              <circle cx="360" cy="109" r="6" />
+              <g className="ec-splash-beacon">
+                <circle r="13" className="ec-beacon-halo" /><circle r="4" />
+                <animateMotion path={routePath} begin="0.55s" dur="0.85s" fill="freeze" />
+              </g>
+              <text x="46" y="78" textAnchor="middle">USA</text>
+              <text x="360" y="139" textAnchor="middle">Guatemala</text>
+            </svg>
           </div>
         </div>
       )}
@@ -134,7 +143,7 @@ export default function CommercialLanding({ logo, whatsappNumber, settingsLoadin
         <section id="inicio" className="ec-hero-shell" aria-labelledby="ec-title">
           <div className="ec-hero-scene">
             {heroSlides.map((item, index) => <img key={item.image} className={index === scene ? "ec-hero-image ec-scene-active" : "ec-hero-image"} src={asset(item.image)} alt="" fetchPriority={index === 0 ? "high" : "auto"} loading={index === 0 ? "eager" : "lazy"} width="1536" height="1024" />)}
-            <div className="ec-hero-overlay" />
+            <div className="ec-hero-overlay" /><div className="ec-port-reflections" aria-hidden="true" />
             <div className="ec-wrap ec-hero">
               <div className="ec-hero-copy">
                 <p className="ec-eyebrow"><span className="ec-live-dot" /> E&R Solutions · Guatemala</p>
@@ -143,19 +152,15 @@ export default function CommercialLanding({ logo, whatsappNumber, settingsLoadin
                   <p className="ec-hero-description">{currentScene.copy}</p>
                 </div>
                 <ul className="ec-trust"><li><Icon kind="globe" /> Transporte desde USA</li><li><Icon kind="document" /> Logística y gestión aduanal</li><li><Icon kind="person" /> Atención personalizada</li></ul>
-                <div className="ec-actions"><a href="#contacto" className="ec-button ec-button-orange">COTIZÁ TU IMPORTACIÓN <Icon /></a><a {...contactProps} className="ec-button ec-button-outline"><Icon kind="chat" /> HABLEMOS</a></div>
+                <div className="ec-entry-actions">
+                  <a href="/cotizador"><Icon kind="document" /><span><strong>Quiero importar</strong><small>Abrir el cotizador</small></span><Icon /></a>
+                  <button type="button" data-tracking-trigger onClick={() => setTrackingOpen(true)}><Icon kind="globe" /><span><strong>Mi vehículo ya viene</strong><small>Rastrear por VIN</small></span><Icon /></button>
+                </div>
               </div>
               <div className="ec-scene-controls"><div className="ec-scene-buttons" role="group" aria-label="Escenas de nuestros servicios">{heroSlides.map((item, index) => <button type="button" key={item.image} aria-label={`Ver ${item.label}`} aria-pressed={scene === index} onClick={() => setScene(index)}><span>0{index + 1}</span><i /></button>)}</div><span className="ec-scene-caption">{currentScene.label}</span></div>
             </div>
           </div>
-          <div className="ec-wrap ec-route-strip">
-            <div className="ec-route-item"><span className="ec-route-icon"><Icon kind="globe" /></span><div><small>DESDE EL ORIGEN</small><strong>Estados Unidos</strong><span>Coordinación de transporte</span></div></div>
-            <div className="ec-route-connection"><span /><Icon /><span /></div>
-            <div className="ec-route-item"><span className="ec-route-icon"><Icon kind="document" /></span><div><small>HASTA TU DESTINO</small><strong>Guatemala</strong><span>Logística y gestión aduanal</span></div></div>
-            <a href="/cotizador" className="ec-route-quoter"><span>¿YA TENÉS EL VIN?</span><strong>Hacé tus números <Icon /></strong><small>Abrir cotizador de vehículos</small></a>
-          </div>
         </section>
-        <div className="ec-wrap ec-tracking-callout"><div><span>¿TU VEHÍCULO YA ESTÁ EN CAMINO?</span><p>Seguí su recorrido con el VIN.</p></div><button type="button" data-tracking-trigger onClick={()=>setTrackingOpen(true)}>Rastrear mi vehículo <Icon /></button></div>
         <section id="servicios" className="ec-section ec-services" aria-labelledby="ec-services-title"><div className="ec-wrap">
           <div className="ec-section-heading"><div><p className="ec-eyebrow">EL RESPALDO QUE NECESITÁS</p><h2 id="ec-services-title">UNA AGENCIA.<br /><em>TODA TU IMPORTACIÓN.</em></h2></div><p>Tu operación tiene distintas etapas.<br />Con E&R, encontrás un equipo para conectarlas.</p></div>
           <div className="ec-service-grid">{services.map((item, index) => <article className="ec-service-card" key={item.name}><div className="ec-service-top"><span className="ec-service-index">0{index + 1}</span><Icon kind={["globe", "arrow", "document"][index]} /></div><h3>{item.name}</h3><p>{item.copy}</p><a href="#contacto" onClick={() => setService(item.name)}>Consultar servicio <Icon /></a></article>)}</div>
@@ -166,7 +171,12 @@ export default function CommercialLanding({ logo, whatsappNumber, settingsLoadin
           <div className="ec-section-heading"><div><p className="ec-eyebrow">VEHÍCULOS · LOGÍSTICA · ADUANAS</p><h2 id="ec-story-title">CADA ETAPA,<br /><em>CONECTADA.</em></h2></div><p>Desde la coordinación del transporte hasta la documentación en destino. Conocé las áreas en las que podemos acompañarte.</p></div>
           <div className="ec-story-grid"><article className="ec-story-tall"><img src={asset("port")} alt="Ilustración de un buque portacontenedores en puerto" loading="lazy" width="960" height="428" /><div><span>LOGÍSTICA INTERNACIONAL</span><h3>Unimos origen<br />y destino.</h3></div></article><article><img src={asset("transport")} alt="Imagen ilustrativa de transporte de vehículos" loading="lazy" width="960" height="640" /><div><span>TRANSPORTE DESDE USA</span><h3>Tu vehículo en movimiento.</h3></div></article><article className="ec-story-wide"><img src={asset("documents")} alt="Imagen ilustrativa de revisión de documentos de importación" loading="lazy" width="960" height="640" /><div><span>GESTIÓN ADUANAL</span><h3>Documentos con claridad.</h3></div></article></div>
         </div></section>
-        <section id="como-importar" className="ec-section ec-process" aria-labelledby="ec-process-title"><div className="ec-wrap"><p className="ec-eyebrow">ASÍ EMPEZAMOS</p><div className="ec-section-heading"><h2 id="ec-process-title">TU IMPORTACIÓN.<br /><em>PASO A PASO.</em></h2><a href="#contacto" className="ec-text-link">REVISEMOS TU OPERACIÓN <Icon /></a></div><ol className="ec-steps">{steps.map(([title, copy], index) => <li key={title}><span className="ec-step-number">0{index + 1}</span><h3>{title}</h3><p>{copy}</p></li>)}</ol></div></section>
+        <section id="como-importar" className="ec-section ec-process" aria-labelledby="ec-process-title"><div className="ec-wrap"><p className="ec-eyebrow">ASÍ EMPEZAMOS</p><div className="ec-section-heading"><h2 id="ec-process-title">TU IMPORTACIÓN.<br /><em>PASO A PASO.</em></h2><a href="#contacto" className="ec-text-link">REVISEMOS TU OPERACIÓN <Icon /></a></div><ol className="ec-journey">{steps.map(([title, copy, image]) => (
+            <li key={title}>
+              <img src={asset(image)} alt="" width="640" height="400" loading="lazy" />
+              <div><h3>{title}</h3><p>{copy}</p></div>
+            </li>
+          ))}</ol><p className="ec-photo-note">Imágenes ilustrativas del proceso.</p></div></section>
         <section className="ec-quoter" aria-labelledby="ec-quoter-title"><img className="ec-quoter-image" src={asset("hero")} alt="" loading="lazy" width="1536" height="1024" /><div className="ec-wrap ec-quoter-content"><span className="ec-quoter-badge"><Icon kind="document" /> COTIZADOR DE VEHÍCULOS</span><h2 id="ec-quoter-title">ANTES DE IMPORTAR,<br /><em>HACÉ TUS NÚMEROS.</em></h2><p>Consultá una estimación de tributos y flete.<br />Un primer paso para decidir con información.</p><a href="/cotizador" className="ec-button ec-button-orange">ABRIR COTIZADOR <Icon /></a><small>Valores estimados sujetos a revisión.</small></div></section>
         <section className="ec-section ec-faq" aria-labelledby="ec-faq-title"><div className="ec-wrap ec-faq-grid"><div><p className="ec-eyebrow">HABLEMOS CLARO</p><h2 id="ec-faq-title">TUS DUDAS.<br /><em>NUESTRO PUNTO<br />DE PARTIDA.</em></h2><a {...contactProps} className="ec-text-link">CONSULTANOS <Icon /></a></div><div className="ec-questions">{questions.map(([title, answer], index) => <details key={title} open={index === 0 ? true : undefined}><summary>{title}<span aria-hidden="true">+</span></summary><p>{answer}</p></details>)}</div></div></section>
         <section id="contacto" className="ec-contact ec-section" aria-labelledby="ec-contact-title"><div className="ec-wrap ec-contact-grid"><div className="ec-contact-copy"><p className="ec-eyebrow">EL SIGUIENTE PASO ES TUYO</p><h2 id="ec-contact-title">HAGAMOS QUE<br />TU IMPORTACIÓN<br /><em>EMPIECE AQUÍ.</em></h2><p>Contanos qué necesitás y en qué etapa estás. Revisemos juntos cómo podemos acompañarte.</p><a {...contactProps} className="ec-button ec-button-outline"><Icon kind="chat" /> ESCRIBIR POR WHATSAPP</a><AgencyContactDetails whatsappUrl={whatsappUrl} whatsappReady={whatsappReady} number={number} /><div className="ec-contact-signature"><img src={logo} alt="E&R Solutions" width="180" height="73" /><span>Transporte de vehículos.<br />Logística internacional.<br />Gestión aduanal.</span></div></div>

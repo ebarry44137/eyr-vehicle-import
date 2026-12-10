@@ -453,19 +453,6 @@ body:has(.eyr-commercial) #eyr-customer-support-floating-root{display:none}
   background: #142638;
   transform: translate(-50%, -50%);
 }
-.eyr-commercial .ec-page-trip-stop span {
-  position: absolute;
-  top: 50%;
-  right: 18px;
-  padding: 3px 7px;
-  border-radius: 6px;
-  background: #0d1f30ef;
-  color: #f4d8b9;
-  font-size: 10px;
-  font-weight: 700;
-  white-space: nowrap;
-  transform: translateY(-50%);
-}
 .eyr-commercial .ec-page-trip-marker {
   position: absolute;
   z-index: 2;
@@ -489,10 +476,32 @@ body:has(.eyr-commercial) #eyr-customer-support-floating-root{display:none}
 .eyr-commercial .ec-page-trip[data-stage="3"] .ec-page-trip-marker svg[data-stage="3"] { display: block; }
 @media (max-width: 900px) {
   .eyr-commercial .ec-page-trip { right: 5px; width: 27px; }
-  .eyr-commercial .ec-page-trip-stop span { display: none; }
   .eyr-commercial .ec-page-trip-marker { width: 25px; height: 25px; border-radius: 7px; }
   .eyr-commercial .ec-page-trip-marker svg { width: 18px; height: 18px; }
 }
 @media (max-height: 420px), (prefers-reduced-motion: reduce) {
   .eyr-commercial .ec-page-trip { display: none; }
+}
+
+
+.eyr-commercial .ec-page-trip-marker {
+  width: 58px;
+  height: 54px;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.eyr-commercial .ec-page-trip-marker svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 2px 1px #061421) drop-shadow(0 3px 5px #061421);
+  animation: ec-page-trip-arrive .32s ease-out both;
+}
+@keyframes ec-page-trip-arrive {
+  from { opacity: .55; transform: translateY(4px) scale(.82); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (max-width: 900px) {
+  .eyr-commercial .ec-page-trip-marker { width: 34px; height: 34px; }
 }

@@ -68,23 +68,23 @@ export default function CommercialLanding({ logo, whatsappNumber, settingsLoadin
   const [service, setService] = useState("");
   const [scene, setScene] = useState(0);
   const currentScene = heroSlides[scene];
-  const [playIntro, setPlayIntro] = useState(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || window.location.hash) return false;
-    try {
-      return !sessionStorage.getItem("eyr-commercial-splash-seen");
-    } catch {
-      return false;
+  const [playIntro, setPlayIntro] = useState(
+    () => !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+
+  useEffect(() => {
+    function replayOnReturn(event) {
+      if (event.persisted) {
+        setPlayIntro(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+      }
     }
-  });
+    window.addEventListener("pageshow", replayOnReturn);
+    return () => window.removeEventListener("pageshow", replayOnReturn);
+  }, []);
 
   useEffect(() => {
     if (!playIntro) return;
-    try {
-      sessionStorage.setItem("eyr-commercial-splash-seen", "1");
-    } catch {
-      // The splash can finish even if storage becomes unavailable.
-    }
-    const timeout = window.setTimeout(() => setPlayIntro(false), 1800);
+    const timeout = window.setTimeout(() => setPlayIntro(false), 3600);
     return () => window.clearTimeout(timeout);
   }, [playIntro]);
   const [formMessage, setFormMessage] = useState("");
@@ -125,7 +125,7 @@ export default function CommercialLanding({ logo, whatsappNumber, settingsLoadin
               <circle cx="658.8" cy="131.8" r="8" />
               <g className="ec-splash-beacon">
                 <circle r="20" className="ec-beacon-halo" /><circle r="7" />
-                <animateMotion path={routePath} begin="0.36s" dur="1.04s" fill="freeze" />
+                <animateMotion path={routePath} begin="0.6s" dur="1.8s" fill="freeze" />
               </g>
               <text x="164" y="207" textAnchor="middle">ESTADOS UNIDOS</text>
               <text x="615" y="233" textAnchor="middle">GUATEMALA</text>

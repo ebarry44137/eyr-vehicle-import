@@ -50,6 +50,66 @@ function Icon({ kind = "arrow", ...props }) {
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>{paths[kind]}</svg>;
 }
 
+const journeyScenes = [
+    <path d="M3 21h26M5 21V10l11-6 11 6v11M9 21v-8h14v8M8 26h16M12 13v8m8-8v8" />,
+    <path d="M3 8h26v16H3zM7 9v14m4-14v14m5-14v14m5-14v14m4-14v14M3 27h26" />,
+    <path d="M3 18h26l-5 7H8zM8 18v-5h12v5m1 0V9h5v9M11 13V9h6v4M3 28c2 2 4 2 6 0 2 2 4 2 6 0 2 2 4 2 6 0 2 2 4 2 6 0" />,
+    <><path d="M3 21v-5l3-2 4-6h12l4 6 3 2v5h-4m-18 0H3m9 0h8M7 14h18" /><circle cx="9" cy="21" r="3" /><circle cx="23" cy="21" r="3" /></>,
+  ];
+const pageStops = ["Yarda USA", "Contenedor", "En el barco", "Puerto Barrios"];
+
+function PageJourney() {
+  const rail = useRef(null);
+
+  useEffect(() => {
+    const indicator = rail.current;
+    const page = document.scrollingElement;
+    if (!page) return;
+
+    let frame = 0;
+    function update() {
+      frame = 0;
+      const maxScroll = page.scrollHeight - page.clientHeight;
+      const progress = maxScroll > 0 ? Math.min(1, Math.max(0, page.scrollTop / maxScroll)) : 0;
+      indicator.style.setProperty("--ec-page-trip", progress);
+      indicator.dataset.stage = String(Math.min(3, Math.floor(progress * 3 + 0.001)));
+    }
+    function schedule() {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    }
+
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    const observer = new ResizeObserver(schedule);
+    observer.observe(indicator.closest(".eyr-commercial"));
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      window.cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  return (
+    <div className="ec-page-trip" ref={rail} data-stage="0" aria-hidden="true">
+      <div className="ec-page-trip-track">
+        <div className="ec-page-trip-fill" />
+        <div className="ec-page-trip-marker">
+          {journeyScenes.map((scene, index) => (
+            <svg key={pageStops[index]} data-stage={index} viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{scene}</svg>
+          ))}
+        </div>
+        {pageStops.map((label, index) => (
+          <div key={label} className="ec-page-trip-stop" data-stop={index} style={{ "--ec-stop-position": `${index / (pageStops.length - 1) * 100}%` }}>
+            <span>{label}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function ImportJourney() {
   const route = useRef(null);
   useEffect(() => {
@@ -75,18 +135,13 @@ function ImportJourney() {
     };
   }, []);
 
-  const scenes = [
-    <path d="M3 21h26M5 21V10l11-6 11 6v11M9 21v-8h14v8M8 26h16M12 13v8m8-8v8" />,
-    <path d="M3 8h26v16H3zM7 9v14m4-14v14m5-14v14m5-14v14m4-14v14M3 27h26" />,
-    <path d="M3 18h26l-5 7H8zM8 18v-5h12v5m1 0V9h5v9M11 13V9h6v4M3 28c2 2 4 2 6 0 2 2 4 2 6 0 2 2 4 2 6 0 2 2 4 2 6 0" />,
-    <><path d="M3 21v-5l3-2 4-6h12l4 6 3 2v5h-4m-18 0H3m9 0h8M7 14h18" /><circle cx="9" cy="21" r="3" /><circle cx="23" cy="21" r="3" /></>,
-  ];
+
   return (
     <ol className="ec-trip" ref={route}>
       {steps.map(([title, copy, image], index) => (
         <li key={title} className="ec-trip-stop">
           <span className="ec-trip-icon" aria-hidden="true">
-            <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{scenes[index]}</svg>
+            <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{journeyScenes[index]}</svg>
           </span>
           <div className="ec-trip-copy"><h3>{title}</h3><p>{copy}</p></div>
           <img src={asset(image)} alt="" width="640" height="400" loading="lazy" />
@@ -178,6 +233,7 @@ export default function CommercialLanding({ logo, whatsappNumber, settingsLoadin
           </div>
         </div>
       )}
+      {!trackingOpen && <PageJourney />}
       <header className="ec-header">
         <div className="ec-wrap ec-header-inner">
           <a href="/" className="ec-brand" aria-label="E&R Solutions, inicio"><img src={logo} alt="E&R Solutions · Agencia Aduanal" width="200" height="81" /></a>

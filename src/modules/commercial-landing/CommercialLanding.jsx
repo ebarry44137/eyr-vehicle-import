@@ -276,7 +276,7 @@ export default function CommercialLanding({ logo, whatsappNumber, settingsLoadin
               <circle cx="285.9" cy="82.6" r="8" />
               <circle cx="658.8" cy="131.8" r="8" />
               <g ref={splashShip} className="ec-splash-beacon" transform="translate(285.9 82.6)">
-                <g transform="translate(-25 -37) scale(.8)">
+                <g transform="translate(26.2 -37) scale(-.8 .8)">
                   {pageTripArt[2]}
                 </g>
               </g>

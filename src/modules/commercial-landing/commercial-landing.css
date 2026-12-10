@@ -249,11 +249,10 @@ body:has(.eyr-commercial) #eyr-customer-support-floating-root{display:none}
   overflow: visible;
 }
 .eyr-commercial .ec-splash-map text { fill: #fff4e4; font-size: 13px; font-weight: 700; letter-spacing: .06em; }
-.eyr-commercial .ec-splash-map path { fill: none; }
+.eyr-commercial .ec-splash-map :is(.ec-splash-guide, .ec-splash-draw) { fill: none; }
 .eyr-commercial .ec-splash-guide { stroke: #829fb3; stroke-width: 2; stroke-dasharray: 4 8; opacity: .5; }
 .eyr-commercial .ec-splash-draw { stroke: #ff9e24; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1; filter: drop-shadow(0 0 6px #ff922499); animation: ec-route-draw 1.8s .6s ease-out both; }
-.eyr-commercial .ec-splash-map circle { fill: #ffd79c; }
-.eyr-commercial .ec-splash-map .ec-beacon-halo { fill: #ff9e244d; }
+.eyr-commercial .ec-splash-map > circle { fill: #ffd79c; }
 .eyr-commercial .ec-splash-beacon { animation: ec-beacon-in .2s .6s both; }
 @keyframes ec-route-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes ec-beacon-in { from { opacity: 0; } to { opacity: 1; } }

@@ -56,7 +56,12 @@ const journeyScenes = [
     <path d="M3 18h26l-5 7H8zM8 18v-5h12v5m1 0V9h5v9M11 13V9h6v4M3 28c2 2 4 2 6 0 2 2 4 2 6 0 2 2 4 2 6 0 2 2 4 2 6 0" />,
     <><path d="M3 21v-5l3-2 4-6h12l4 6 3 2v5h-4m-18 0H3m9 0h8M7 14h18" /><circle cx="9" cy="21" r="3" /><circle cx="23" cy="21" r="3" /></>,
   ];
-const pageStops = ["Yarda USA", "Contenedor", "En el barco", "Puerto Barrios"];
+const pageTripArt = [
+  <><path fill="#a4c1d6" d="M6 44h52v7H6z"/><path fill="#efb068" d="M11 41V23l21-14 21 14v18z"/><path fill="#b64d32" d="M7 24 32 7l25 17-4 5-21-14-21 14z"/><path fill="#47718a" d="M22 42V25h20v17z"/><path fill="#ffd586" d="M25 36l4-6h7l4 6v6H25z"/><path fill="#fff5d2" d="M29 36l2-4h4l2 4z"/><path stroke="#203145" strokeWidth="3" strokeLinecap="round" d="M28 42v1m9-1v1"/></>,
+  <><path fill="#43596e" d="M5 44h54v6H5z"/><path fill="#e78030" d="M7 19h50v26H7z"/><path fill="#ffbb65" d="m7 19 10-8h40v8z"/><path fill="#ad481b" d="M48 19h9v26h-9z"/><path stroke="#a64825" strokeWidth="2" d="M13 23v18m7-18v18m7-18v18m7-18v18m7-18v18"/><path stroke="#ffcc86" strokeWidth="2" d="M51 24v16m3-16v16"/></>,
+  <><path fill="#58b8d9" d="M3 47q7-6 14 0 7 5 15 0 7-6 15 0 7 5 14 0v6H3z"/><path fill="#eb683f" d="M5 35h55l-9 12H15z"/><path fill="#233c56" d="M5 34h55l-4 6H9z"/><path fill="#ffa844" d="M14 24h25v10H14z"/><path fill="#c95d39" d="M19 17h15v7H19z"/><path fill="#f3f3dc" d="M42 19h10v15H42z"/><path stroke="#305772" strokeWidth="2" d="M44 23h5m-5 4h5m-2-8v-6"/></>,
+  <><path fill="#8ea6bc" d="M5 47h54v4H5z"/><path fill="#ff9d31" d="m7 36 8-3 8-11h19l8 11 7 4v9H7z"/><path fill="#9bd7e9" d="m20 33 6-8h14l6 8z"/><path stroke="#527b94" strokeWidth="2" d="M33 25v8"/><path fill="#ffdf91" d="M51 37h6v4h-6z"/><circle cx="18" cy="46" r="6" fill="#243348"/><circle cx="47" cy="46" r="6" fill="#243348"/><circle cx="18" cy="46" r="2.5" fill="#bcdae6"/><circle cx="47" cy="46" r="2.5" fill="#bcdae6"/></>,
+];
 
 function PageJourney() {
   const rail = useRef(null);
@@ -96,14 +101,12 @@ function PageJourney() {
       <div className="ec-page-trip-track">
         <div className="ec-page-trip-fill" />
         <div className="ec-page-trip-marker">
-          {journeyScenes.map((scene, index) => (
-            <svg key={pageStops[index]} data-stage={index} viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{scene}</svg>
+          {pageTripArt.map((scene, index) => (
+            <svg key={index} data-stage={index} viewBox="0 0 64 60">{scene}</svg>
           ))}
         </div>
-        {pageStops.map((label, index) => (
-          <div key={label} className="ec-page-trip-stop" data-stop={index} style={{ "--ec-stop-position": `${index / (pageStops.length - 1) * 100}%` }}>
-            <span>{label}</span>
-          </div>
+        {pageTripArt.map((_, index) => (
+          <div key={index} className="ec-page-trip-stop" style={{ "--ec-stop-position": `${index / (pageTripArt.length - 1) * 100}%` }} />
         ))}
       </div>
     </div>

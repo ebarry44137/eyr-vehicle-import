@@ -56,33 +56,42 @@ const journeyScenes = [
     <path d="M3 18h26l-5 7H8zM8 18v-5h12v5m1 0V9h5v9M11 13V9h6v4M3 28c2 2 4 2 6 0 2 2 4 2 6 0 2 2 4 2 6 0 2 2 4 2 6 0" />,
     <><path d="M3 21v-5l3-2 4-6h12l4 6 3 2v5h-4m-18 0H3m9 0h8M7 14h18" /><circle cx="9" cy="21" r="3" /><circle cx="23" cy="21" r="3" /></>,
   ];
-const pageTripPhotos = [
-  {
-    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/NEW_CARS_READY_FOR_SHIPMENT_OUT_OF_DUNDALK_MARINE_TERMINAL%2C_A_MARYLAND_PORT_AUTHORITY_FACILITY_-_NARA_-_546813.jpg/330px-NEW_CARS_READY_FOR_SHIPMENT_OUT_OF_DUNDALK_MARINE_TERMINAL%2C_A_MARYLAND_PORT_AUTHORITY_FACILITY_-_NARA_-_546813.jpg",
-    "source": "https://commons.wikimedia.org/wiki/File:NEW_CARS_READY_FOR_SHIPMENT_OUT_OF_DUNDALK_MARINE_TERMINAL,_A_MARYLAND_PORT_AUTHORITY_FACILITY_-_NARA_-_546813.jpg",
-    "credit": "Patio de Dundalk · NARA"
-  },
-  {
-    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/ONE_Container.jpg/330px-ONE_Container.jpg",
-    "source": "https://commons.wikimedia.org/wiki/File:ONE_Container.jpg",
-    "credit": "Contenedor · Arizonaman1",
-    "license": "CC0 1.0",
-    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
-  },
-  {
-    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Mv-transatlantic-pierside-san-juan.jpg/330px-Mv-transatlantic-pierside-san-juan.jpg",
-    "source": "https://commons.wikimedia.org/wiki/File:Mv-transatlantic-pierside-san-juan.jpg",
-    "credit": "Buque TransAtlantic · Haus",
-    "license": "CC BY-SA 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
-  },
-  {
-    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Ford_Ranger_P375_FL1_3.2_Wildtrak_4x4_Pride_Orange_01.jpg/330px-Ford_Ranger_P375_FL1_3.2_Wildtrak_4x4_Pride_Orange_01.jpg",
-    "source": "https://commons.wikimedia.org/wiki/File:Ford_Ranger_P375_FL1_3.2_Wildtrak_4x4_Pride_Orange_01.jpg",
-    "credit": "Ford Ranger · Ethan Llamas",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
-  }
+const pageTripArt = [
+  <><path fill="#a4c1d6" d="M6 44h52v7H6z"/><path fill="#efb068" d="M11 41V23l21-14 21 14v18z"/><path fill="#b64d32" d="M7 24 32 7l25 17-4 5-21-14-21 14z"/><path fill="#47718a" d="M22 42V25h20v17z"/><path fill="#ffd586" d="M25 36l4-6h7l4 6v6H25z"/><path fill="#fff5d2" d="M29 36l2-4h4l2 4z"/><path stroke="#203145" strokeWidth="3" strokeLinecap="round" d="M28 42v1m9-1v1"/></>,
+  <>
+    <ellipse cx="33" cy="53" rx="29" ry="4" fill="#030d17" opacity=".55" />
+    <path d="M4 18 20 8l41 8-14 11z" fill="#ffc878" />
+    <path d="M4 18 47 27v26L4 43z" fill="#e87918" stroke="#41241f" strokeWidth="1.2" />
+    <path d="M47 27 61 16v26L47 53z" fill="#a74b10" stroke="#41241f" strokeWidth="1.2" />
+    {[8, 13, 18, 23, 28, 33, 38, 43].map(x => <path key={x} d={`M${x} ${21 + (x - 4) * .21}v20`} stroke="#ffad59" strokeWidth="1.4" />)}
+    <path d="m50 28 8-6v18l-8 7zm4-3v19" fill="none" stroke="#ffd59f" strokeWidth="1" />
+    <path d="M52 29v14m4-17v14" stroke="#d0d8dc" strokeWidth="1.3" />
+    <path d="m4 18 43 9 14-11M4 43l43 10 14-11" fill="none" stroke="#ffaf51" strokeWidth="1.4" />
+  </>,
+  <>
+    <path d="M2 49q7-4 15 0t15 0 15 0 15 0v4q-7-4-15 0t-15 0-15 0-15 0Z" fill="#68bede" opacity=".88" />
+    <path d="M2 37h60L52 49H15l-8-5z" fill="#a93d37" stroke="#0b1926" strokeWidth="1.2" />
+    <path d="M2 36h60l-5 7H8z" fill="#28485f" />
+    <path d="M8 42h49" stroke="#f4ba84" strokeWidth="1" />
+    <path d="M12 28h10v8H12zM23 28h10v8H23zM34 28h10v8H34z" fill="#db784f" stroke="#233747" strokeWidth=".9" />
+    <path d="M17 21h10v7H17zM28 21h10v7H28z" fill="#e9ae5d" stroke="#36495c" strokeWidth=".9" />
+    <path d="M46 19h10v17H44v-9h2z" fill="#eaf0ed" stroke="#203c54" strokeWidth="1" />
+    <path d="M47 21h8v4h-8z" fill="#5596ae" />
+    <path d="M51 19v-8m-4 4h8" stroke="#c8dfe9" strokeWidth="1.3" />
+  </>,
+  <>
+    <ellipse cx="33" cy="50" rx="28" ry="4" fill="#071421" opacity=".66" />
+    <path d="m5 35 5-9 17-3 7-8h15l10 9 3 11-3 10H8l-3-4z" fill="#dd7925" stroke="#27394b" strokeWidth="1.4" />
+    <path d="m10 26 17-3 7-8h15l10 9-8 2-21 1-8 5H5z" fill="#ffc278" />
+    <path d="m30 24 6-7h12l7 7z" fill="#6ba4b9" stroke="#344e62" strokeWidth="1.1" />
+    <path d="M42 17v7m8 4v12M29 29v10" fill="none" stroke="#46596a" strokeWidth="1.2" />
+    <path d="m6 34 13-1v4H6z" fill="#fcf0ba" />
+    <path d="m6 38 14-1-2 5H7z" fill="#27394a" />
+    <path d="M12 39h7m-6 2h5" stroke="#b6c6d1" strokeWidth="1" />
+    <path d="M58 28h3v4h-3z" fill="#e24d41" />
+    <circle cx="21" cy="44" r="6" fill="#192735" /><circle cx="51" cy="44" r="6" fill="#192735" />
+    <circle cx="21" cy="44" r="3" fill="#9caebc" /><circle cx="51" cy="44" r="3" fill="#9caebc" />
+  </>,
 ];
 
 function PageJourney() {
@@ -123,12 +132,12 @@ function PageJourney() {
       <div className="ec-page-trip-track">
         <div className="ec-page-trip-fill" />
         <div className="ec-page-trip-marker">
-          {pageTripPhotos.map(({ src }, index) => (
-            <img key={src} data-stage={index} src={src} alt="" width="76" height="52" referrerPolicy="no-referrer" />
+          {pageTripArt.map((scene, index) => (
+            <svg key={index} data-stage={index} viewBox="0 0 64 60">{scene}</svg>
           ))}
         </div>
-        {pageTripPhotos.map((_, index) => (
-          <div key={index} className="ec-page-trip-stop" style={{ "--ec-stop-position": `${index / (pageTripPhotos.length - 1) * 100}%` }} />
+        {pageTripArt.map((_, index) => (
+          <div key={index} className="ec-page-trip-stop" style={{ "--ec-stop-position": `${index / (pageTripArt.length - 1) * 100}%` }} />
         ))}
       </div>
     </div>
@@ -315,7 +324,7 @@ export default function CommercialLanding({ logo, whatsappNumber, settingsLoadin
             </form>
           </div></section>
       </main>
-      <footer className="ec-footer"><div className="ec-wrap"><div className="ec-footer-top"><a href="/" className="ec-brand"><img src={logo} alt="E&R Solutions · Agencia Aduanal" loading="lazy" width="180" height="73" /></a><p>De Estados Unidos a Guatemala.<br /><strong>Con E&R Solutions.</strong></p><a href="#inicio" className="ec-back-top">VOLVER ARRIBA ↑</a></div><div className="ec-footer-bottom"><nav aria-label="Enlaces del sitio"><a href="/cotizador">Cotizador</a><a href="/verificar-cotizacion">Verificar cotización</a><a href="/portal">Portal de clientes</a><a href="/app">Acceso a EyR</a><a href="/politica-de-privacidad">Política de Privacidad</a><a href="/eliminacion-de-datos">Eliminación de Datos</a></nav><p className="ec-photo-note">Imágenes ilustrativas de servicios logísticos.</p><details className="ec-trip-credits"><summary>Créditos de las fotos del recorrido</summary><ul>{pageTripPhotos.map(({ source, credit, license, licenseUrl }) => <li key={source}><a href={source}>{credit}</a>{license && <> · <a href={licenseUrl}>{license}</a></>}</li>)}</ul></details></div></div></footer>
+      <footer className="ec-footer"><div className="ec-wrap"><div className="ec-footer-top"><a href="/" className="ec-brand"><img src={logo} alt="E&R Solutions · Agencia Aduanal" loading="lazy" width="180" height="73" /></a><p>De Estados Unidos a Guatemala.<br /><strong>Con E&R Solutions.</strong></p><a href="#inicio" className="ec-back-top">VOLVER ARRIBA ↑</a></div><div className="ec-footer-bottom"><nav aria-label="Enlaces del sitio"><a href="/cotizador">Cotizador</a><a href="/verificar-cotizacion">Verificar cotización</a><a href="/portal">Portal de clientes</a><a href="/app">Acceso a EyR</a><a href="/politica-de-privacidad">Política de Privacidad</a><a href="/eliminacion-de-datos">Eliminación de Datos</a></nav><p className="ec-photo-note">Imágenes ilustrativas de servicios logísticos.</p></div></div></footer>
       {trackingOpen&&<Suspense fallback={<p className="ec-tracking-loading" role="status">Abriendo seguimiento…</p>}><VehicleTrackingModal onClose={()=>setTrackingOpen(false)} contactHref="#contacto" /></Suspense>}
       <a {...contactProps} className="ec-floating-chat" aria-label={whatsappReady ? "Contactar a E&R por WhatsApp" : "Ver opciones de contacto"}><Icon kind="chat" /></a>
     </div>

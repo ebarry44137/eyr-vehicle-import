@@ -65,19 +65,25 @@ export default function CommercialLanding({ logo, whatsappNumber, settingsLoadin
   const [service, setService] = useState("");
   const [scene, setScene] = useState(0);
   const currentScene = heroSlides[scene];
-  const [playIntro, setPlayIntro] = useState(false);
+  const [playIntro, setPlayIntro] = useState(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || window.location.hash) return false;
+    try {
+      return !sessionStorage.getItem("eyr-commercial-splash-seen");
+    } catch {
+      return false;
+    }
+  });
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || window.location.hash) return;
-    const key = "eyr-commercial-intro-seen";
+    if (!playIntro) return;
     try {
-      if (sessionStorage.getItem(key)) return;
-      sessionStorage.setItem(key, "1");
-      setPlayIntro(true);
+      sessionStorage.setItem("eyr-commercial-splash-seen", "1");
     } catch {
-      // Keep the standard entrance when session storage is unavailable.
+      // The splash can finish even if storage becomes unavailable.
     }
-  }, []);
+    const timeout = window.setTimeout(() => setPlayIntro(false), 1800);
+    return () => window.clearTimeout(timeout);
+  }, [playIntro]);
   const [formMessage, setFormMessage] = useState("");
   const number = String(whatsappNumber || "").replace(/\D/g, "");
   const whatsappReady = /^\d{8,15}$/.test(number);
@@ -103,6 +109,18 @@ export default function CommercialLanding({ logo, whatsappNumber, settingsLoadin
   return (
     <div className="eyr-commercial" onClickCapture={event => trackPublicLink("portada", event)}>
       <a href="#contenido-comercial" className="ec-skip">Saltar al contenido</a>
+      {playIntro && (
+        <div className="ec-splash" aria-hidden="true">
+          <div className="ec-splash-content">
+            <img src={logo} alt="" width="200" height="81" />
+            <div className="ec-splash-route">
+              <span>USA</span>
+              <span className="ec-splash-line" />
+              <span>Guatemala</span>
+            </div>
+          </div>
+        </div>
+      )}
       <header className="ec-header">
         <div className="ec-wrap ec-header-inner">
           <a href="/" className="ec-brand" aria-label="E&R Solutions, inicio"><img src={logo} alt="E&R Solutions · Agencia Aduanal" width="200" height="81" /></a>
@@ -117,13 +135,6 @@ export default function CommercialLanding({ logo, whatsappNumber, settingsLoadin
           <div className="ec-hero-scene">
             {heroSlides.map((item, index) => <img key={item.image} className={index === scene ? "ec-hero-image ec-scene-active" : "ec-hero-image"} src={asset(item.image)} alt="" fetchPriority={index === 0 ? "high" : "auto"} loading={index === 0 ? "eager" : "lazy"} width="1536" height="1024" />)}
             <div className="ec-hero-overlay" />
-            {playIntro && <div className="ec-intro-shade" aria-hidden="true" />}
-            <div className={playIntro ? "ec-hero-route ec-hero-route-animated" : "ec-hero-route"} aria-hidden="true">
-              {playIntro && <img className="ec-intro-logo" src={logo} alt="" width="200" height="81" />}
-              <div className="ec-hero-route-track">
-                <span>USA</span><i /><span>Guatemala</span>
-              </div>
-            </div>
             <div className="ec-wrap ec-hero">
               <div className="ec-hero-copy">
                 <p className="ec-eyebrow"><span className="ec-live-dot" /> E&R Solutions · Guatemala</p>

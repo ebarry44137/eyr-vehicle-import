@@ -251,7 +251,7 @@ body:has(.eyr-commercial) #eyr-customer-support-floating-root{display:none}
 .eyr-commercial .ec-splash-map text { fill: #fff4e4; font-size: 13px; font-weight: 700; letter-spacing: .06em; }
 .eyr-commercial .ec-splash-map :is(.ec-splash-guide, .ec-splash-draw) { fill: none; }
 .eyr-commercial .ec-splash-guide { stroke: #829fb3; stroke-width: 2; stroke-dasharray: 4 8; opacity: .5; }
-.eyr-commercial .ec-splash-draw { stroke: #ff9e24; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1; filter: drop-shadow(0 0 6px #ff922499); animation: ec-route-draw 1.8s .6s ease-out both; }
+.eyr-commercial .ec-splash-draw { stroke: #ff9e24; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1; filter: drop-shadow(0 0 6px #ff922499); stroke-dashoffset: 1; }
 .eyr-commercial .ec-splash-map > circle { fill: #ffd79c; }
 .eyr-commercial .ec-splash-beacon { animation: ec-beacon-in .2s .6s both; }
 @keyframes ec-route-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }

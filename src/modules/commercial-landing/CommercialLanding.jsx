@@ -258,7 +258,9 @@ export default function CommercialLanding({ logo, whatsappNumber, settingsLoadin
               <circle cx="285.9" cy="82.6" r="8" />
               <circle cx="658.8" cy="131.8" r="8" />
               <g className="ec-splash-beacon">
-                <circle r="20" className="ec-beacon-halo" /><circle r="7" />
+                <g transform="translate(-25 -37) scale(.8)">
+                  {pageTripArt[2]}
+                </g>
                 <animateMotion path={routePath} begin="0.6s" dur="1.8s" fill="freeze" />
               </g>
               <text x="164" y="207" textAnchor="middle">ESTADOS UNIDOS</text>

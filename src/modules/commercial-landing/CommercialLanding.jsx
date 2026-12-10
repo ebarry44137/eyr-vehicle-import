@@ -1,5 +1,5 @@
 import { recordSiteEvent, trackPublicLink } from "../site-statistics/useSiteStatistics";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { agencyEmails, agencySocialLinks, agencyHours } from "./agencyContact.js";
 import TikTokShowcase from "./TikTokShowcase.jsx";
 import "./commercial-landing.css";
@@ -18,14 +18,13 @@ const services = [
   { name: "Gestión aduanal", image: "documents", copy: "Te orientamos con la documentación y los trámites aduanales en destino." },
 ];
 const steps = [
-  ["Yarda USA", "Recibimos el vehículo y documentamos su condición.", "transport"],
-  ["Embarque", "Coordinamos la carga y la salida hacia Guatemala.", "hero"],
-  ["Arribo a Guatemala", "Te avisamos cuando el buque llega a puerto.", "port"],
-  ["Aduana y entrega", "Gestionamos el despacho y coordinamos la entrega.", "documents"],
+  ["Recepción en yarda USA", "Recibimos el vehículo y documentamos su condición.", "transport"],
+  ["Carga en contenedor", "Preparamos y aseguramos el vehículo para el embarque.", "hero"],
+  ["Tránsito marítimo", "El buque lleva el contenedor rumbo a Guatemala.", "port"],
+  ["Llegada a Puerto Barrios", "Coordinamos la gestión aduanal y la entrega del vehículo.", "documents"],
 ];
 // Outlines from johan/world.geo.json, projected independently for the splash.
 const routePath = "M285.9 82.6 C390 18 454 228 658.8 131.8";
-const journeyRoute = "M125 51 C205 51 218 9 302 9 S350 51 375 51 S442 62 476 39 S564 16 596 34 S613 51 625 51 S711 72 755 39 S837 27 875 51";
 const questions = [
   ["¿Puedo consultar si aún no tengo un VIN?", "Sí. Contanos qué servicio necesitás y en qué etapa estás. Para consultar un vehículo en el cotizador, sí necesitás su VIN."],
   ["¿Ofrecen solo gestión aduanal?", "Sí. Podés consultar por gestión aduanal o por una operación que también incluya transporte y coordinación logística. Revisamos el alcance según tu caso."],
@@ -49,6 +48,52 @@ function Icon({ kind = "arrow", ...props }) {
     linkedin: <><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M7 10v7M11 17v-7M11 13c0-4 6-4 6 0v4" /><circle cx="7" cy="7" r=".6" /></>,
   };
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>{paths[kind]}</svg>;
+}
+
+function ImportJourney() {
+  const route = useRef(null);
+  useEffect(() => {
+    const element = route.current;
+    let frame = 0;
+    function update() {
+      frame = 0;
+      const { top, height } = element.getBoundingClientRect();
+      const progress = Math.max(0, Math.min(1, (window.innerHeight * 0.58 - top - height / 8) / (height * 0.75)));
+      element.style.setProperty("--ec-trip-progress", progress);
+      element.dataset.stage = String(Math.min(3, Math.floor(progress * 3 + 0.15)));
+    }
+    function schedule() {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    }
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      window.cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  const scenes = [
+    <path d="M3 21h26M5 21V10l11-6 11 6v11M9 21v-8h14v8M8 26h16M12 13v8m8-8v8" />,
+    <path d="M3 8h26v16H3zM7 9v14m4-14v14m5-14v14m5-14v14m4-14v14M3 27h26" />,
+    <path d="M3 18h26l-5 7H8zM8 18v-5h12v5m1 0V9h5v9M11 13V9h6v4M3 28c2 2 4 2 6 0 2 2 4 2 6 0 2 2 4 2 6 0 2 2 4 2 6 0" />,
+    <><path d="M3 21v-5l3-2 4-6h12l4 6 3 2v5h-4m-18 0H3m9 0h8M7 14h18" /><circle cx="9" cy="21" r="3" /><circle cx="23" cy="21" r="3" /></>,
+  ];
+  return (
+    <ol className="ec-trip" ref={route}>
+      {steps.map(([title, copy, image], index) => (
+        <li key={title} className="ec-trip-stop">
+          <span className="ec-trip-icon" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{scenes[index]}</svg>
+          </span>
+          <div className="ec-trip-copy"><h3>{title}</h3><p>{copy}</p></div>
+          <img src={asset(image)} alt="" width="640" height="400" loading="lazy" />
+        </li>
+      ))}
+    </ol>
+  );
 }
 
 function AgencyContactDetails({ whatsappUrl, whatsappReady, number }) {
@@ -174,18 +219,7 @@ export default function CommercialLanding({ logo, whatsappNumber, settingsLoadin
           <div className="ec-section-heading"><div><p className="ec-eyebrow">VEHÍCULOS · LOGÍSTICA · ADUANAS</p><h2 id="ec-story-title">CADA ETAPA,<br /><em>CONECTADA.</em></h2></div><p>Desde la coordinación del transporte hasta la documentación en destino. Conocé las áreas en las que podemos acompañarte.</p></div>
           <div className="ec-story-grid"><article className="ec-story-tall"><img src={asset("port")} alt="Ilustración de un buque portacontenedores en puerto" loading="lazy" width="960" height="428" /><div><span>LOGÍSTICA INTERNACIONAL</span><h3>Unimos origen<br />y destino.</h3></div></article><article><img src={asset("transport")} alt="Imagen ilustrativa de transporte de vehículos" loading="lazy" width="960" height="640" /><div><span>TRANSPORTE DESDE USA</span><h3>Tu vehículo en movimiento.</h3></div></article><article className="ec-story-wide"><img src={asset("documents")} alt="Imagen ilustrativa de revisión de documentos de importación" loading="lazy" width="960" height="640" /><div><span>GESTIÓN ADUANAL</span><h3>Documentos con claridad.</h3></div></article></div>
         </div></section>
-        <section id="como-importar" className="ec-section ec-process" aria-labelledby="ec-process-title"><div className="ec-wrap"><p className="ec-eyebrow">ASÍ EMPEZAMOS</p><div className="ec-section-heading"><h2 id="ec-process-title">TU IMPORTACIÓN.<br /><em>PASO A PASO.</em></h2><a href="#contacto" className="ec-text-link">REVISEMOS TU OPERACIÓN <Icon /></a></div><div className="ec-journey-wrap">
-          <svg className="ec-journey-route" viewBox="0 0 1000 77" preserveAspectRatio="none" aria-hidden="true">
-            <path className="ec-journey-guide" d={journeyRoute} />
-            <path className="ec-journey-progress" d={journeyRoute} pathLength="1" />
-          </svg>
-          <ol className="ec-journey">{steps.map(([title, copy, image], index) => (
-            <li key={title}>
-              <span className="ec-journey-stop" aria-hidden="true">{index + 1}</span>
-              <img src={asset(image)} alt="" width="640" height="400" loading="lazy" />
-              <div><h3>{title}</h3><p>{copy}</p></div>
-            </li>
-          ))}</ol></div><p className="ec-photo-note">Imágenes ilustrativas del proceso.</p></div></section>
+        <section id="como-importar" className="ec-section ec-process" aria-labelledby="ec-process-title"><div className="ec-wrap"><p className="ec-eyebrow">ASÍ EMPEZAMOS</p><div className="ec-section-heading"><h2 id="ec-process-title">TU IMPORTACIÓN.<br /><em>PASO A PASO.</em></h2><a href="#contacto" className="ec-text-link">REVISEMOS TU OPERACIÓN <Icon /></a></div><ImportJourney /><p className="ec-photo-note">Imágenes ilustrativas del proceso.</p></div></section>
         <section className="ec-quoter" aria-labelledby="ec-quoter-title"><img className="ec-quoter-image" src={asset("hero")} alt="" loading="lazy" width="1536" height="1024" /><div className="ec-wrap ec-quoter-content"><span className="ec-quoter-badge"><Icon kind="document" /> COTIZADOR DE VEHÍCULOS</span><h2 id="ec-quoter-title">ANTES DE IMPORTAR,<br /><em>HACÉ TUS NÚMEROS.</em></h2><p>Consultá una estimación de tributos y flete.<br />Un primer paso para decidir con información.</p><a href="/cotizador" className="ec-button ec-button-orange">ABRIR COTIZADOR <Icon /></a><small>Valores estimados sujetos a revisión.</small></div></section>
         <section className="ec-section ec-faq" aria-labelledby="ec-faq-title"><div className="ec-wrap ec-faq-grid"><div><p className="ec-eyebrow">HABLEMOS CLARO</p><h2 id="ec-faq-title">TUS DUDAS.<br /><em>NUESTRO PUNTO<br />DE PARTIDA.</em></h2><a {...contactProps} className="ec-text-link">CONSULTANOS <Icon /></a></div><div className="ec-questions">{questions.map(([title, answer], index) => <details key={title} open={index === 0 ? true : undefined}><summary>{title}<span aria-hidden="true">+</span></summary><p>{answer}</p></details>)}</div></div></section>
         <section id="contacto" className="ec-contact ec-section" aria-labelledby="ec-contact-title"><div className="ec-wrap ec-contact-grid"><div className="ec-contact-copy"><p className="ec-eyebrow">EL SIGUIENTE PASO ES TUYO</p><h2 id="ec-contact-title">HAGAMOS QUE<br />TU IMPORTACIÓN<br /><em>EMPIECE AQUÍ.</em></h2><p>Contanos qué necesitás y en qué etapa estás. Revisemos juntos cómo podemos acompañarte.</p><a {...contactProps} className="ec-button ec-button-outline"><Icon kind="chat" /> ESCRIBIR POR WHATSAPP</a><AgencyContactDetails whatsappUrl={whatsappUrl} whatsappReady={whatsappReady} number={number} /><div className="ec-contact-signature"><img src={logo} alt="E&R Solutions" width="180" height="73" /><span>Transporte de vehículos.<br />Logística internacional.<br />Gestión aduanal.</span></div></div>

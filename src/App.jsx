@@ -4892,6 +4892,9 @@ async function openCustomsDetail(item) {
   const quoteOtherExpenses = quoteForm.enable_other_expenses ? Math.max(0, Number(quoteForm.other_expenses_gtq || 0) || 0) : 0;
   const quoteOtherExpensesConcept = String(quoteForm.other_expenses_concept || "").trim();
   const quoteProfessionalFees = Number(quoteForm.professional_fees_gtq || 0);
+  const internalRole = String(profile?.role || "").toUpperCase();
+  const isTenantMember = Boolean(tenantContext?.membership?.active);
+  const isWhiteLabelClient = isTenantMember && !["ADMIN", "OPERADOR"].includes(internalRole);
   const plateManagementFee = 750;
   const quotePlateManagement = !isWhiteLabelClient && quoteForm.include_plate_management ? plateManagementFee : 0;
   const quoteBaseTaxes = Number(taxes?.total_taxes_gtq || 0);
@@ -5093,13 +5096,10 @@ async function openCustomsDetail(item) {
   const dimensionSearchAttempts = result?.dimension_search_attempts || [];
   const isExceptionalResolved = summary?.sat_exceptional_resolution === true;
 
-  const internalRole = String(profile?.role || "").toUpperCase();
   const internalJobTitle = String(profile?.job_title || "").toUpperCase();
   const isSystemAdmin = internalRole === "ADMIN";
   const tenantMembershipRole = String(tenantContext?.membership?.member_role || "").toUpperCase();
-  const isTenantMember = Boolean(tenantContext?.membership?.active);
   const isTenantAdmin = ["OWNER", "ADMIN"].includes(tenantMembershipRole);
-  const isWhiteLabelClient = isTenantMember && !["ADMIN", "OPERADOR"].includes(internalRole);
   const tenantOrganization = tenantContext?.organization || null;
   const canViewWeeklyDispatch = tenantOrganization?.slug === "eyr-solutions" && ["ADMIN", "OPERADOR"].includes(internalRole);
   const canReadSiteStatistics = isSystemAdmin && tenantOrganization?.slug === "eyr-solutions";

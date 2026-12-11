@@ -1180,6 +1180,7 @@ function App() {
   const [quoteGenerating, setQuoteGenerating] = useState(false);
   const [quoteForm, setQuoteForm] = useState({
     include_freight: true,
+    include_plate_management: true,
     // V39.9.18.9.3 · FLETE EDITABLE POR COTIZACIÓN
     // Vacío = usar tarifa automática calculada.
     freight_usd: "",
@@ -2873,6 +2874,7 @@ function App() {
 
     setQuoteForm({
       include_freight: freightReady,
+      include_plate_management: true,
       // Vacío conserva la tarifa automática de Configuración.
       freight_usd: "",
       document_collection_gtq: "",
@@ -2976,6 +2978,7 @@ function App() {
         freight_quoted_usd: quoteFreightUsd,
         freight_manually_adjusted:
           quoteFreightHasOverride && quoteFreightUsd !== quoteFreightCalculatedUsd,
+        plate_management_gtq: quotePlateManagement,
         document_collection_gtq: quoteDocumentCollection,
         port_expenses_gtq: quotePortExpenses,
         port_crane_gtq: quotePortCrane,
@@ -3096,6 +3099,7 @@ function App() {
           plates_gtq: taxes?.plates_gtq ?? 0, total_taxes_gtq: taxes?.total_taxes_gtq ?? 0,
         },
         costs: {
+           plate_management_gtq: quotePlateManagement,
            document_collection_gtq: quoteDocumentCollection, port_expenses_gtq: quotePortExpenses,
            port_crane_gtq: quotePortCrane, storage_gtq: quoteStorage,
            other_expenses_gtq: quoteOtherExpenses, other_expenses_concept: quoteOtherExpensesConcept,
@@ -4838,6 +4842,7 @@ async function openCustomsDetail(item) {
     setQuoteForm((prev) => ({
       ...prev,
       include_freight: freightReady,
+      include_plate_management: true,
       freight_usd: "",
       document_collection_gtq: "",
       port_expenses_gtq: "",
@@ -4887,6 +4892,8 @@ async function openCustomsDetail(item) {
   const quoteOtherExpenses = quoteForm.enable_other_expenses ? Math.max(0, Number(quoteForm.other_expenses_gtq || 0) || 0) : 0;
   const quoteOtherExpensesConcept = String(quoteForm.other_expenses_concept || "").trim();
   const quoteProfessionalFees = Number(quoteForm.professional_fees_gtq || 0);
+  const plateManagementFee = 750;
+  const quotePlateManagement = !isWhiteLabelClient && quoteForm.include_plate_management ? plateManagementFee : 0;
   const quoteBaseTaxes = Number(taxes?.total_taxes_gtq || 0);
   const quoteGuatemalaTotal =
     quoteBaseTaxes +
@@ -4895,7 +4902,8 @@ async function openCustomsDetail(item) {
     quotePortCrane +
     quoteStorage +
     quoteOtherExpenses +
-    quoteProfessionalFees;
+    quoteProfessionalFees +
+    quotePlateManagement;
   // V39.9.18.9.3 · FLETE EDITABLE POR COTIZACIÓN
   // calculated = tarifa base proveniente del motor/configuración.
   // quoteFreightUsd = valor final cobrado únicamente en esta cotización.
@@ -6650,7 +6658,8 @@ Quisiera coordinar con ustedes los siguientes pasos para iniciar la gestión de 
                   Number(data?.freight?.price_usd||0)>0;
                 setQuoteForm((prev)=>({
                   ...prev,
-                  include_freight:freightReady,
+                  include_freight: freightReady,
+                  include_plate_management: true,
                   freight_usd:"",
                   document_collection_gtq:"",
                   port_expenses_gtq:"",
@@ -6685,6 +6694,7 @@ Quisiera coordinar con ustedes los siguientes pasos para iniciar la gestión de 
                 const freightValue=Number(snapshot?.freight?.price_usd||snapshot?.freight?.freight_usd||quote?.totals?.freight_usd||0);
                 setQuoteForm({
                   include_freight: pc.include_freight ?? (freightValue>0),
+                  include_plate_management: Number(pc.plate_management_gtq ?? 0) > 0,
                   freight_usd: freightValue > 0 ? String(freightValue) : "",
                   document_collection_gtq: pc.document_collection_gtq ?? pc.document_collection ?? "",
                   port_expenses_gtq: pc.port_expenses_gtq ?? pc.port_expenses ?? "",
@@ -6727,6 +6737,7 @@ Quisiera coordinar con ustedes los siguientes pasos para iniciar la gestión de 
                 const freightValue=Number(snapshot?.freight?.price_usd||quote?.totals?.freight_usd||0);
                 setQuoteForm({
                   include_freight:pc.include_freight ?? (freightValue>0),
+                  include_plate_management: Number(pc.plate_management_gtq ?? 0) > 0,
                   freight_usd: freightValue > 0 ? String(freightValue) : "",
                   document_collection_gtq:pc.document_collection_gtq ?? pc.document_collection ?? "",
                   port_expenses_gtq:pc.port_expenses_gtq ?? pc.port_expenses ?? "",
@@ -11263,6 +11274,9 @@ Quisiera coordinar con ustedes los siguientes pasos para iniciar la gestión de 
               </div>
               <div className="eyr-quote-section-heading">Gastos opcionales <small>Seleccioná únicamente los que aplican</small></div>
               <div className="eyr-quote-optional-grid">
+                {!isWhiteLabelClient && <div className="eyr-quote-optional-item">
+                  <label className="eyr-quote-optional-check"><input type="checkbox" checked={Boolean(quoteForm.include_plate_management)} onChange={(event) => setQuoteForm((previous) => ({ ...previous, include_plate_management: event.target.checked }))} /><span>Gestión de placas ante SAT (opcional) · {moneyGTQ(plateManagementFee)}</span></label>
+                </div>}
                 <div className="eyr-quote-optional-item">
                   <label className="eyr-quote-optional-check"><input type="checkbox" checked={Boolean(quoteForm.enable_port_crane)} onChange={(e) => setQuoteForm((p) => ({ ...p, enable_port_crane: e.target.checked }))} /><span>Grúa en Puerto (Q)</span></label>
                   {quoteForm.enable_port_crane && <input aria-label="Monto de grúa en puerto" type="number" min="0" step="0.01" placeholder="0.00" value={quoteForm.port_crane_gtq ?? ""} onChange={(e) => setQuoteForm((p) => ({ ...p, port_crane_gtq: e.target.value }))} />}
@@ -11481,7 +11495,7 @@ Quisiera coordinar con ustedes los siguientes pasos para iniciar la gestión de 
                       </div>
 
                       <div>
-                        <span>Placas</span>
+                        <span>Placas físicas (SAT)</span>
                         <strong>{moneyGTQ(taxes?.plates_gtq || 0)}</strong>
                       </div>
 
@@ -11503,6 +11517,7 @@ Quisiera coordinar con ustedes los siguientes pasos para iniciar la gestión de 
                         <strong>{moneyGTQ(quoteProfessionalFees)}</strong>
                       </div>
 
+                      {quotePlateManagement > 0 && <div><span>Gestión de placas ante SAT (opcional)</span><strong>{moneyGTQ(quotePlateManagement)}</strong></div>}
                       <div className="quote-sheet-subtotal">
                         <span>TOTAL GUATEMALA</span>
                         <strong>{moneyGTQ(quoteGuatemalaTotal)}</strong>
@@ -11616,7 +11631,7 @@ Quisiera coordinar con ustedes los siguientes pasos para iniciar la gestión de 
                         <li>Gestión de documentación de exportación e importación</li>
                         <li>Trámite aduanal en Guatemala</li>
                         <li>Pago y gestión de impuestos (IVA e IPRIMA)</li>
-                        <li>Gestión de placas y requisitos de circulación</li>
+                        {quotePlateManagement > 0 && <li>Gestión de placas ante SAT (opcional)</li>}
                         <li>Coordinación con navieras y autoridades</li>
                         <li>Soporte continuo hasta la entrega de tu vehículo</li>
                       </ul>

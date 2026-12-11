@@ -4603,10 +4603,21 @@ async function openCustomsDetail(item) {
 
       const canvas = await captureQuoteImage(savedQuotation?.quote_code || quoteNumber(), node, verificationData, true);
 
+      const png = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+      if (!png) throw new Error("No fue posible generar el archivo PNG de la cotización.");
+
+      const downloadUrl = URL.createObjectURL(png);
       const link = document.createElement("a");
       link.download = `Cotizacion-${vehicle?.vin || "EYR"}.png`;
-      link.href = canvas.toDataURL("image/png", 1);
-      link.click();
+      link.href = downloadUrl;
+      link.hidden = true;
+      document.body.appendChild(link);
+      try {
+        link.click();
+      } finally {
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 60000);
+      }
 
       if (quoteRecipient?.query_id) {
         await supabase.rpc("admin_mark_quote_generated", {

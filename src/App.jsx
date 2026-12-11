@@ -4603,10 +4603,21 @@ async function openCustomsDetail(item) {
 
       const canvas = await captureQuoteImage(savedQuotation?.quote_code || quoteNumber(), node, verificationData, true);
 
+      const png = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+      if (!png) throw new Error("No fue posible generar el archivo PNG de la cotización.");
+
+      const downloadUrl = URL.createObjectURL(png);
       const link = document.createElement("a");
       link.download = `Cotizacion-${vehicle?.vin || "EYR"}.png`;
-      link.href = canvas.toDataURL("image/png", 1);
-      link.click();
+      link.href = downloadUrl;
+      link.hidden = true;
+      document.body.appendChild(link);
+      try {
+        link.click();
+      } finally {
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 60000);
+      }
 
       if (quoteRecipient?.query_id) {
         await supabase.rpc("admin_mark_quote_generated", {
@@ -5063,7 +5074,13 @@ async function openCustomsDetail(item) {
     resolvedCalculationMethod === "MANUAL" ||
     result?.manual_calculation === true;
 
-  const satQuoteTaxableValue = taxes?.taxable_value_gtq ?? summary?.sat_value_gtq;
+  const quoteTaxableBasis = isManualCalculation
+    ? { label: "Valor imponible (cálculo manual)", amount: taxes?.taxable_value_gtq ?? summary?.sat_value_gtq }
+    : isImporterCalculation
+      ? { label: "Valor imponible (factura)", amount: taxes?.invoice_taxable_value_gtq ?? taxes?.taxable_value_gtq }
+      : resolvedCalculationMethod === "SAT"
+        ? { label: "Valor imponible (tabla SAT)", amount: taxes?.taxable_value_gtq ?? summary?.sat_value_gtq }
+        : null;
 
   // V37.4.1 · En IMPORTER la Tabla SAT no define la base imponible.
   // El VIN se conserva para identificación/dimensiones/flete.
@@ -11477,10 +11494,10 @@ Quisiera coordinar con ustedes los siguientes pasos para iniciar la gestión de 
                         </div>
                       )}
 
-                      {resolvedCalculationMethod === "SAT" && !isManualCalculation && satQuoteTaxableValue != null && (
+                      {quoteTaxableBasis?.amount != null && (
                         <div className="quote-importer-basis">
-                          <span>Valor imponible (tabla SAT)</span>
-                          <strong>{moneyGTQ(satQuoteTaxableValue)}</strong>
+                          <span>{quoteTaxableBasis.label}</span>
+                          <strong>{moneyGTQ(quoteTaxableBasis.amount)}</strong>
                         </div>
                       )}
 

@@ -5063,7 +5063,13 @@ async function openCustomsDetail(item) {
     resolvedCalculationMethod === "MANUAL" ||
     result?.manual_calculation === true;
 
-  const satQuoteTaxableValue = taxes?.taxable_value_gtq ?? summary?.sat_value_gtq;
+  const quoteTaxableBasis = isManualCalculation
+    ? { label: "Valor imponible (cálculo manual)", amount: taxes?.taxable_value_gtq ?? summary?.sat_value_gtq }
+    : isImporterCalculation
+      ? { label: "Valor imponible (factura)", amount: taxes?.invoice_taxable_value_gtq ?? taxes?.taxable_value_gtq }
+      : resolvedCalculationMethod === "SAT"
+        ? { label: "Valor imponible (tabla SAT)", amount: taxes?.taxable_value_gtq ?? summary?.sat_value_gtq }
+        : null;
 
   // V37.4.1 · En IMPORTER la Tabla SAT no define la base imponible.
   // El VIN se conserva para identificación/dimensiones/flete.
@@ -11477,10 +11483,10 @@ Quisiera coordinar con ustedes los siguientes pasos para iniciar la gestión de 
                         </div>
                       )}
 
-                      {resolvedCalculationMethod === "SAT" && !isManualCalculation && satQuoteTaxableValue != null && (
+                      {quoteTaxableBasis?.amount != null && (
                         <div className="quote-importer-basis">
-                          <span>Valor imponible (tabla SAT)</span>
-                          <strong>{moneyGTQ(satQuoteTaxableValue)}</strong>
+                          <span>{quoteTaxableBasis.label}</span>
+                          <strong>{moneyGTQ(quoteTaxableBasis.amount)}</strong>
                         </div>
                       )}
 

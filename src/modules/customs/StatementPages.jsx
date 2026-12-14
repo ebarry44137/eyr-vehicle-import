@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import depositAccountsImage from "../../assets/cuentas-para-depositar.png";
 import { statementPdf } from "./statementPdf";
 import * as pdfjs from "pdfjs-dist";
 import worker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
@@ -12,9 +13,17 @@ export default function StatementPages({record,data,date,onReady,grouped}) {
     const controller=new AbortController();
     onReady(null); setPages([]); setError("");
     async function render(){
-      const response=await fetch("/branding/formato-caratula-carta-eyr.png",{signal:controller.signal});
-      if(!response.ok)throw new Error("No se pudo cargar el membrete.");
-      const pdf=statementPdf(record,data,new Uint8Array(await response.arrayBuffer()),date,grouped);
+      async function loadImage(url, message) {
+        const response = await fetch(url, { signal: controller.signal });
+        if (!response.ok) throw new Error(message);
+        return new Uint8Array(await response.arrayBuffer());
+      }
+      const [stationery, depositAccounts] = await Promise.all([
+        loadImage("/branding/formato-caratula-carta-eyr.png", "No se pudo cargar el membrete."),
+        loadImage(depositAccountsImage, "No se pudieron cargar las cuentas para depositar."),
+      ]);
+      if (!active) return;
+      const pdf = statementPdf(record, data, stationery, date, grouped, depositAccounts);
       if(!active)return;
       task=pdfjs.getDocument({data:pdf.output("arraybuffer"),useSystemFonts:true});
       const documentPdf=await task.promise;

@@ -64,7 +64,23 @@ Deno.serve(async(req)=>{
    query=body.history===true?query.not('archived_at','is',null):query.is('archived_at',null);
    if(!adminOrg){if(!yardIds.length)return reply({success:true,rows:[],admin:false});query=query.in('yard_id',yardIds);}
    const {data,error,count}=await query;
-   if(error)throw error;return reply({success:true,rows:data||[],total:count||0,admin:!!adminOrg});
+   if(error)throw error;
+   const rows=data||[];
+   const linkedIds=[...new Set(rows.filter(r=>r.import_management_id && (!r.vehicle_make || !r.vehicle_model || !r.model_year)).map(r=>r.import_management_id))];
+   if(linkedIds.length){
+    const {data:vehicles,error:vehicleError}=await db.from('import_managements')
+     .select('id,vin,make,model,model_year').eq('organization_id',org).in('id',linkedIds);
+    if(vehicleError)throw vehicleError;
+    const lookup=new Map((vehicles||[]).map(vehicle=>[vehicle.id,vehicle]));
+    for(const row of rows){
+     const vehicle=lookup.get(row.import_management_id);
+     if(!vehicle || vin(vehicle.vin)!==vin(row.vin))continue;
+     row.vehicle_make=row.vehicle_make || vehicle.make;
+     row.vehicle_model=row.vehicle_model || vehicle.model;
+     row.model_year=row.model_year || vehicle.model_year;
+    }
+   }
+   return reply({success:true,rows,total:count||0,admin:!!adminOrg});
   }
   if(action==='search_vin'){
    const code=vin(body.vin);if(code.length<5)throw Error('VIN inválido');

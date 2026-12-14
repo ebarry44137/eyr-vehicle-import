@@ -1,7 +1,8 @@
 import {useCallback,useEffect,useState} from 'react';
+import {createPortal} from 'react-dom';
 
 /** Vista de evidencia R2: usa URLs firmadas obtenidas del backend autenticado. */
-export default function UsaYardGallery({files=[],vin='',getViewUrl}){
+export default function UsaYardGallery({files=[],vin='',vehicleName='',getViewUrl}){
  const [urls,setUrls]=useState({}),[active,setActive]=useState(-1),[error,setError]=useState('');
  useEffect(()=>{
   let alive=true;setUrls({});setActive(-1);setError('');
@@ -22,12 +23,12 @@ export default function UsaYardGallery({files=[],vin='',getViewUrl}){
    <div className="eyr-usa-gallery-thumb">{urls[file.id]?<img src={urls[file.id]} alt={file.original_name||`Foto ${i+1}`} loading="lazy" referrerPolicy="no-referrer"/>:<span>📷 Preparando imagen…</span>}</div>
    <strong title={file.original_name}>{file.original_name}</strong><small>{Number(file.size_bytes)>0?(Number(file.size_bytes)/1048576).toFixed(2)+' MB · ':''}Ver en galería</small>
   </button>)}</div>}
-  {active>=0&&files[active]&&<div className="eyr-usa-gallery-overlay" role="dialog" aria-modal="true" aria-label="Galería de fotografías USA" onClick={close}>
+  {active>=0&&files[active]&&createPortal(<div className="eyr-usa-gallery-overlay" role="dialog" aria-modal="true" aria-label="Galería de fotografías USA" onClick={close}>
    <div className="eyr-usa-gallery-dialog" onClick={e=>e.stopPropagation()}>
-    <div className="eyr-usa-gallery-top"><strong>📸 {vin} · {active+1} de {files.length}</strong><button type="button" autoFocus onClick={close}>✕ Cerrar</button></div>
+    <div className="eyr-usa-gallery-top"><div className="eyr-usa-gallery-heading"><strong>{vehicleName || "Fotografías del vehículo"}</strong><small>{vin} · {active+1} de {files.length}</small></div><button type="button" autoFocus onClick={close}>✕ Cerrar</button></div>
     <div className="eyr-usa-gallery-stage"><button type="button" onClick={()=>move(-1)} aria-label="Foto anterior">‹</button><div className="eyr-usa-gallery-large">{urls[files[active].id]?<img src={urls[files[active].id]} alt={files[active].original_name||'Evidencia USA'} referrerPolicy="no-referrer"/>:<span>Preparando fotografía…</span>}</div><button type="button" onClick={()=>move(1)} aria-label="Foto siguiente">›</button></div>
     <div className="eyr-usa-gallery-caption">{files[active].original_name} · Usá ← → para navegar y Esc para cerrar</div>
    </div>
-  </div>}
+  </div>,document.body)}
  </>;
 }

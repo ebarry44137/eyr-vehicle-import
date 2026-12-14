@@ -5,7 +5,7 @@ const navy = "#092E4C", gold = "#EE9618", ink = "#142F43", slate = "#536878";
 const formatDate = iso => String(iso || "").split("-").reverse().join("/");
 const money = cents => currency(cents / 100).replace(/\s/g, " ");
 
-export function statementPdf(record, data, stationery, date, grouped) {
+export function statementPdf(record, data, stationery, date, grouped, depositAccounts) {
   const doc = new jsPDF({ unit: "pt", format: "letter", compress: true });
   const summary = caseStatement(record, data, grouped);
   const left = 38, right = 574, bottom = 632;
@@ -85,6 +85,13 @@ export function statementPdf(record, data, stationery, date, grouped) {
       }
       if (receipt.credit) paragraph(formatDate(receipt.date)+"   ·   Saldo a favor   ·   "+money(receipt.credit),10,14,ink);
     }
+  }
+  if (depositAccounts) {
+    const { width, height } = doc.getImageProperties(depositAccounts);
+    const blockWidth = right - left;
+    const blockHeight = blockWidth * height / width;
+    space(blockHeight + 15);
+    doc.addImage(depositAccounts, "PNG", left, y + 15, blockWidth, blockHeight, "eyr-deposit-accounts", "FAST");
   }
   const pages=doc.getNumberOfPages();
   for(let n=1;n<=pages;n++){doc.setPage(n);text(n+" / "+pages,right,651,8,slate,false,"right");}

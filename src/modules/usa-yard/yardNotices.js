@@ -21,6 +21,7 @@ export function noticeText(stage, name, vehicle) {
     ].join('\n\n'),
     EMPTIED: [
       `🚢🚗 Nos alegra contarte que tu ${description} ya fue vaciado en Santo Tomás de Castilla.`,
+      'A partir de la fecha de vaciado, tienes 5 días libres de almacenaje en el puerto para gestionar el despacho. Pasado ese plazo, el puerto cobra almacenaje por cada día adicional que el vehículo permanezca allí.',
       '📋 Ahora vamos a preparar el despacho de tu vehículo. Para iniciar la gestión aduanal, ¿nos ayudas con el depósito del monto que aparece en la cotización que te enviamos?',
       '📲 Cuando lo hagas, puedes enviarnos el comprobante por aquí. Si necesitas que te reenviemos la cotización o tienes alguna duda, con gusto te ayudamos. ¡Gracias por confiar en nosotros! 🤝'
     ].join('\n\n')

@@ -12,6 +12,36 @@ function money(value) {
   })}`;
 }
 
+function collectionReminderUrl(works, phone, signature) {
+  const pending = works.filter((work) => Number(work.pending_gtq) > 0);
+  if (!pending.length) return null;
+
+  const lines = pending.map((work) => {
+    const description = [work.code, work.label].filter(Boolean).join(" · ");
+    return `• ${description || "Gestión"} — ${money(work.pending_gtq)}`;
+  });
+  const total = pending.reduce((sum, work) => sum + Number(work.pending_gtq), 0);
+  const reminder = [
+    "¡Mi hermano! ¿Cómo estás? Dios te bendiga.",
+    "Pasaba a recordarte que tienes un saldo pendiente con nosotros. Te envío el detalle de tus gestiones:",
+    lines.join("\n"),
+    `*Total pendiente ${money(total)}*`,
+    "¿Nos ayudas con el depósito para que podamos finalizar las gestiones que siguen abiertas en nuestro sistema?",
+    "Si ya pagaste alguna de ellas, por favor envíanos el comprobante por aquí para actualizar el saldo.",
+    "¡Gracias por tu apoyo, hermano!",
+    `*${signature}*`,
+  ].join("\n\n");
+
+  const rawPhone = String(phone || "").trim();
+  const digits = rawPhone.replace(/\D/g, "");
+  const international = rawPhone.startsWith("00") ? digits.slice(2) : digits;
+  const hasCountryCode = rawPhone.startsWith("+") || rawPhone.startsWith("00") ||
+    /^502\d{8}$/.test(international);
+  const recipient = hasCountryCode && /^[+\d\s().-]+$/.test(rawPhone) &&
+    /^[1-9]\d{7,14}$/.test(international) ? international : "";
+  return `https://wa.me/${recipient}?text=${encodeURIComponent(reminder)}`;
+}
+
 function firstDayOfMonth() {
   const now = new Date();
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-01`;
@@ -54,6 +84,7 @@ export default function AccountsReceivablePanel({
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [emailModalOpen, setEmailModalOpen] = useState(false);
+  const [whatsappLoading, setWhatsappLoading] = useState(false);
   const [emailSending, setEmailSending] = useState(false);
   const [emailForm, setEmailForm] = useState({
     to: "",
@@ -98,6 +129,24 @@ export default function AccountsReceivablePanel({
     }
   }
 
+  async function loadStatementWorks(item, nextPeriod) {
+    const { data, error: rpcError } = await supabase.rpc(
+      "customer_account_statement_admin_v36",
+      {
+        p_client_id: item.client_id,
+        p_from: nextPeriod.from,
+        p_to: nextPeriod.to,
+      }
+    );
+    if (rpcError) throw rpcError;
+    const { data: histRows, error: histError } = await supabase.rpc("historical_customer_statement_v397995", {p_client_id:item.client_id,p_from:nextPeriod.from,p_to:nextPeriod.to});
+    if(histError) throw histError;
+    const base = data || {};
+    const works = [...(base.works || []), ...(histRows || [])]
+      .sort((a, b) => String(a.work_date).localeCompare(String(b.work_date)));
+    return { base, works };
+  }
+
   async function openAccount(item = selected, nextPeriod = period) {
     if (!item) return;
     setSelected(item);
@@ -105,18 +154,7 @@ export default function AccountsReceivablePanel({
     setDetailLoading(true);
     setError("");
     try {
-      const { data, error: rpcError } = await supabase.rpc(
-        "customer_account_statement_admin_v36",
-        {
-          p_client_id: item.client_id,
-          p_from: nextPeriod.from,
-          p_to: nextPeriod.to,
-        }
-      );
-      if (rpcError) throw rpcError;
-      const { data: histRows, error: histError } = await supabase.rpc("historical_customer_statement_v397995", {p_client_id:item.client_id,p_from:nextPeriod.from,p_to:nextPeriod.to});
-      if(histError) throw histError;
-      const base=data||{}; const works=[...(base.works||[]),...(histRows||[])].sort((a,b)=>String(a.work_date).localeCompare(String(b.work_date)));
+      const { base, works } = await loadStatementWorks(item, nextPeriod);
       const period_totals=works.reduce((a,w)=>({billed_gtq:a.billed_gtq+Number(w.billed_gtq||0),paid_gtq:a.paid_gtq+Number(w.paid_gtq||0),pending_gtq:a.pending_gtq+Number(w.pending_gtq||0)}),{billed_gtq:0,paid_gtq:0,pending_gtq:0});
       const {data: adjustments,error: adjustmentError} = await supabase.rpc("receivable_absorptions",{p_client:item.client_id});
       if(adjustmentError) throw adjustmentError;
@@ -136,6 +174,38 @@ export default function AccountsReceivablePanel({
     acc.pending += Number(item.pending_gtq || 0);
     return acc;
   }, { billed: 0, paid: 0, pending: 0 }), [accounts]);
+
+  async function openCollectionWhatsApp() {
+    if (!selected || whatsappLoading) return;
+    setError("");
+    const tab = window.open("about:blank", "_blank");
+    if (!tab) {
+      setError("Permite las ventanas emergentes para abrir WhatsApp.");
+      return;
+    }
+
+    tab.opener = null;
+    setWhatsappLoading(true);
+    try {
+      const { works } = await loadStatementWorks(selected, {
+        from: "0001-01-01",
+        to: "9999-12-31",
+      });
+      const signature = isWhiteLabelClient ? officeName : "Agencia Aduanal EyR Solutions";
+      const url = collectionReminderUrl(works, selected.phone, signature);
+      if (!url) {
+        tab.close();
+        setError("Este cliente ya no tiene gestiones con saldo pendiente.");
+        return;
+      }
+      tab.location.replace(url);
+    } catch (err) {
+      tab.close();
+      setError(err?.message || "No fue posible preparar el recordatorio de WhatsApp.");
+    } finally {
+      setWhatsappLoading(false);
+    }
+  }
 
   async function applyPeriod() {
     if (!selected) return;
@@ -1038,6 +1108,14 @@ selected.phone ||
                 disabled={emailSending}
               >
                 ✉️ Enviar por correo
+              </button>
+              <button
+                type="button"
+                className="statement-email-send-btn"
+                onClick={openCollectionWhatsApp}
+                disabled={whatsappLoading || saving || Number(selected.pending_gtq || 0) <= 0}
+              >
+                {whatsappLoading ? "Preparando recordatorio…" : "Recordar por WhatsApp"}
               </button>
             </div>
 

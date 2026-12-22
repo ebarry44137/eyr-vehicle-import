@@ -52,7 +52,7 @@ export function CaseExpenses({ db, onStatement }) {
   useEffect(() => {
     let active=true;
     setMatches([]); setExisting("");
-    const check=Boolean(record && Number(form.amount)>0 && form.date && form.source!=="DIRECT");
+    const check=Boolean(record && Number(form.amount)>0 && form.date && ["BANK","CASH"].includes(form.source));
     setChecking(check);
     const timer=setTimeout(async()=>{
       if(!check)return;
@@ -71,7 +71,7 @@ export function CaseExpenses({ db, onStatement }) {
     try {
       const concept=form.type==="Otros" ? form.detail.trim() : [form.type,form.detail.trim()].filter(Boolean).join(" · ");
       await rpc(db,"customs_register_expense",{p_case:record.id,p_request:request.current,p_date:form.date,p_concept:concept,
-        p_payee:form.payee.trim(),p_amount:Number(form.amount),p_source:form.source,p_existing:existing && existing!=="new"?existing:null,p_receipt:await readImage(file)});
+        p_payee:form.payee.trim(),p_amount:Number(form.amount),p_source:form.source,p_existing:["BANK","CASH"].includes(form.source) && existing && existing!=="new"?existing:null,p_receipt:await readImage(file)});
       setMessage("Gasto registrado en "+record.case_code+".");setForm(emptyForm());setFile(null);setSequence(x=>x+1);
       request.current=crypto.randomUUID();
     } catch(e){setError(e.message);} finally{locked.current=false;setSaving(false);}
@@ -89,13 +89,13 @@ export function CaseExpenses({ db, onStatement }) {
       <label>Detalle<input required={form.type==="Otros"} maxLength="120" placeholder="Ej. 2 días en puerto" {...field("detail")}/></label>
       <label>Fecha del gasto<input type="date" max={today()} required {...field("date")}/></label>
       <label>Beneficiario<input required maxLength="160" {...field("payee")}/></label>
-      <label>Origen del pago<select {...field("source")}><option value="BANK">Banco EyR</option><option value="CASH">Caja EyR</option><option value="DIRECT">Cliente pagó al proveedor</option></select></label>
+      <label>Origen del pago<select {...field("source")}><option value="BANK">Banco EyR</option><option value="CASH">Caja EyR</option><option value="DIRECT">Cliente pagó al proveedor</option><option value="PENDING">Pendiente de pago</option></select></label>
       <label>Comprobante opcional<input key={sequence} type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setFile(e.target.files[0])}/><small>JPG, PNG o WebP · hasta 2 MB</small></label>
       {matches.length>0 && <label>Salida de Finanzas con igual fecha y monto<select required value={existing} onChange={e=>setExisting(e.target.value)}>
         <option value="">Seleccioná el movimiento</option>{matches.map(m=><option key={m.id} value={m.id}>{m.label}</option>)}<option value="new">Es un pago distinto · registrar nueva salida</option></select></label>}
     </div><button className="primary-button" disabled={saving||checking}>{saving?"Guardando…":"Guardar gasto"}</button></form>}</fieldset>
     {record && <><header><h3>Gastos de esta gestión</h3><button onClick={()=>onStatement(record)}>Estado de cuenta</button></header>
-      {history.length===0 && <p>Sin gastos adicionales registrados.</p>}{history.slice().reverse().map(item=><p key={item.id}>{day(item.date)} · {item.concept} · {item.beneficiary} · <b>{currency(item.amount)}</b> {item.hasReceipt && <button onClick={async()=>{try{setReceipt(await rpc(db,"customs_expense_receipt",{p_case:record.id,p_id:item.id}));}catch(e){setError(e.message);}}}>Ver comprobante</button>}</p>)}
+      {history.length===0 && <p>Sin gastos adicionales registrados.</p>}{history.slice().reverse().map(item=><p key={item.id}>{day(item.date)} · {item.concept} · {item.beneficiary} · <b>{currency(item.amount)}</b>{item.source==="PENDING" && " · Pendiente de pago"} {item.hasReceipt && <button onClick={async()=>{try{setReceipt(await rpc(db,"customs_expense_receipt",{p_case:record.id,p_id:item.id}));}catch(e){setError(e.message);}}}>Ver comprobante</button>}</p>)}
       {receipt && <div><button onClick={()=>setReceipt(null)}>Cerrar comprobante</button><img className="ce-receipt" src={receipt} alt="Comprobante del gasto"/></div>}</>}
     </section>;
 }

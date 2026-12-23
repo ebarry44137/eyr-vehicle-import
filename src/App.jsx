@@ -1207,7 +1207,7 @@ function App() {
   const [commercialQuoteContext, setCommercialQuoteContext] = useState(null);
 
   // V20 · Historial de cotizaciones
-  const [activeView, setActiveView] = useState("new");
+  const [activeView, setActiveView] = useState(() => new URLSearchParams(window.location.search).get("view") === "finance" ? "finance" : "new");
   // V39.7.9.5 · NAVEGACION MOBILE INTERNA
   const [internalMobileMoreOpen, setInternalMobileMoreOpen] = useState(false);
   const [quotationSearch, setQuotationSearch] = useState("");
@@ -6313,6 +6313,7 @@ Quisiera coordinar con ustedes los siguientes pasos para iniciar la gestión de 
         <AdminNotificationBell
           supabase={supabase}
           userId={session?.user?.id || null}
+          onFinanceReminder={canUseTenantFinance ? () => setActiveView("finance") : undefined}
           onCustomsReport={id => {
             openCustomsView();
             setCustomsTab("reports");

@@ -9,6 +9,7 @@ export default function AdminNotificationBell({
   supabase,
   userId,
   onCustomsReport,
+  onFinanceReminder,
 }) {
   const [items, setItems] = useState([]);
   const [open, setOpen] = useState(false);
@@ -258,6 +259,10 @@ export default function AdminNotificationBell({
                 }`}
                 onClick={() => {
                   markRead(item.id);
+                  if (item.notification_type === "OFFICE_FIXED_COST_DUE") {
+                    setOpen(false);
+                    onFinanceReminder?.();
+                  }
                   if (item.notification_type === "CUSTOMS_DAILY_STATUS") {
                     setOpen(false);
                     onCustomsReport?.(item.id);

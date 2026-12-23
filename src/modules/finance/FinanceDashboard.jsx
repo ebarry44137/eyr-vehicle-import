@@ -1,3 +1,4 @@
+import FixedCostsPanel from "./FixedCostsPanel";
 import MonthlyReport from "./monthly/MonthlyReport";
 import { useEffect, useMemo, useState } from "react";
 import "./finance.css";
@@ -642,6 +643,8 @@ const availableAfterReserves =
 
       {message && <div className="finance-message success">{message}</div>}
       {error && <div className="finance-message error">{error}</div>}
+
+      <FixedCostsPanel supabase={supabase} />
 
       <MonthlyReport supabase={supabase} initialMonth={(toDate || guatemalaToday()).slice(0,7)} />
 

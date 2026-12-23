@@ -2,6 +2,7 @@ import FixedCostsPanel from "./FixedCostsPanel";
 import MonthlyReport from "./monthly/MonthlyReport";
 import { useEffect, useMemo, useState } from "react";
 import "./finance.css";
+import "./fixed-costs.css";
 import "./finance-v39622.css";
 import AccountsPayablePanel from "./AccountsPayablePanel";
 import FreightNetSettlements from "./FreightNetSettlements.jsx";
@@ -22,7 +23,7 @@ function monthStart() {
   return guatemalaToday().slice(0,7)+"-01";
 }
 
-export default function FinanceDashboard({ supabase }) {
+export default function FinanceDashboard({ supabase, section = "summary", onSectionChange }) {
   const [summary, setSummary] = useState(null);
   const [cases, setCases] = useState([]);
   const [expenses, setExpenses] = useState([]);
@@ -625,7 +626,7 @@ const availableAfterReserves =
           <p>Rentabilidad por expediente, cuentas por cobrar, gastos y cierres.</p>
         </div>
 
-        <div className="finance-period">
+        <div className="finance-period" style={section === "fixed-costs" ? { display: "none" } : undefined}>
           <div style={{width:"100%",fontSize:"10px",fontWeight:900,letterSpacing:".08em",color:"#64748b",marginBottom:"3px"}}>
             📚 CONSULTA HISTÓRICA / RANGO
           </div>
@@ -641,10 +642,15 @@ const availableAfterReserves =
         </div>
       </header>
 
+      <nav className="finance-section-nav" aria-label="Secciones de Finanzas">
+        <button type="button" aria-pressed={section === "summary"} onClick={() => onSectionChange("summary")}>Resumen financiero</button>
+        <button type="button" aria-pressed={section === "fixed-costs"} onClick={() => onSectionChange("fixed-costs")}>Costos fijos</button>
+      </nav>
+
+      {section === "fixed-costs" && <FixedCostsPanel supabase={supabase} />}
+      <div hidden={section !== "summary"}>
       {message && <div className="finance-message success">{message}</div>}
       {error && <div className="finance-message error">{error}</div>}
-
-      <FixedCostsPanel supabase={supabase} />
 
       <MonthlyReport supabase={supabase} initialMonth={(toDate || guatemalaToday()).slice(0,7)} />
 
@@ -1127,6 +1133,7 @@ const availableAfterReserves =
           ))}
         </div>
       </section>
+      </div>
     </section>
   );
 }

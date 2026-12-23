@@ -1,0 +1,156 @@
+.finance-section-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.finance-section-nav button,
+.fixed-costs button {
+  min-height: 40px;
+  padding: 8px 15px;
+  border: 1px solid #cfdce9;
+  border-radius: 10px;
+  background: #fff;
+  color: #0b335b;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.finance-section-nav button[aria-pressed="true"] {
+  background: #d6a63b;
+  border-color: #d6a63b;
+  color: #092b4a;
+}
+
+.fixed-costs button.fixed-costs-primary {
+  background: #123d68;
+  border-color: #123d68;
+  color: #fff;
+}
+
+.fixed-costs button:disabled {
+  opacity: .55;
+  cursor: default;
+}
+
+.fixed-costs-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: clamp(18px, 3vw, 30px);
+  border-bottom: 1px solid #e3ebf3;
+  background: #f6f9fc;
+}
+
+.fixed-costs-header h2 {
+  color: #0b335b;
+  margin: 0 0 6px;
+  font-size: 25px;
+}
+
+.fixed-costs-header p,
+.fixed-costs-empty p {
+  margin: 0;
+  color: #526a80;
+  font-size: 14px;
+}
+
+.fixed-costs-content {
+  padding: clamp(14px, 3vw, 28px);
+}
+
+.fixed-costs-form {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0 0 20px;
+  padding: 16px;
+  border: 1px solid #dce6ef;
+  border-radius: 14px;
+  background: #f7fafd;
+}
+
+.fixed-costs-form legend {
+  padding: 0 8px;
+  color: #0b335b;
+  font-weight: 800;
+}
+
+.fixed-costs-form label {
+  display: grid;
+  gap: 7px;
+  color: #254766;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.fixed-costs-form input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 9px 11px;
+  border: 1px solid #cfdce9;
+  border-radius: 9px;
+  background: white;
+  color: #0b335b;
+  font: inherit;
+  font-size: 16px;
+}
+
+.fixed-costs-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  grid-column: 1 / -1;
+  gap: 8px;
+}
+
+.fixed-costs .finance-table {
+  min-width: 630px;
+}
+
+.fixed-costs .finance-table th,
+.fixed-costs .finance-table td {
+  font-size: 14px;
+}
+
+.fixed-costs .finance-table button {
+  font-size: 13px;
+}
+
+.fixed-costs-status {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 5px 11px;
+  color: #5c4c2a;
+  background: #f9efda;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.fixed-costs-status.active {
+  color: #196341;
+  background: #e7f5ed;
+}
+
+.fixed-costs-empty {
+  text-align: center;
+  padding: 32px 14px;
+  border: 1px dashed #cfdce9;
+  border-radius: 12px;
+  color: #0b335b;
+}
+
+.fixed-costs-empty p {
+  margin-top: 6px;
+}
+
+@media (max-width: 650px) {
+  .fixed-costs-form { grid-template-columns: minmax(0, 1fr); }
+}

@@ -49,26 +49,34 @@ export default function FixedCostsPanel({ supabase }) {
   });
 
   return (
-    <details className="finance-panel" open>
-      <summary><strong>Costos fijos</strong></summary>
-      <p>Los avisos salen a las 8:00 a. m. de Guatemala en la fecha configurada.</p>
-      {error && <p role="alert">{error}</p>}
-      {items && !form && (
-        <button type="button" disabled={busy} onClick={() => setForm(emptyForm)}>Agregar costo fijo</button>
-      )}
+    <section className="finance-panel fixed-costs">
+      <header className="fixed-costs-header">
+        <div>
+          <h2>Costos fijos</h2>
+          <p>Recordatorios mensuales a las 8:00 a. m. de Guatemala.</p>
+        </div>
+        {items && !form && (
+          <button className="fixed-costs-primary" type="button" disabled={busy} onClick={() => setForm(emptyForm)}>+ Agregar costo fijo</button>
+        )}
+      </header>
+      <div className="fixed-costs-content">
+      {error && <p className="finance-message error" role="alert">{error}</p>}
+      {!items && !error && <p role="status">Cargando costos fijos…</p>}
       {form && (
         <form onSubmit={event => { event.preventDefault(); if (!busy) save(form); }}>
-          <fieldset className="finance-period" disabled={busy}>
+          <fieldset className="fixed-costs-form" disabled={busy}>
             <legend>{form.id ? "Editar costo fijo" : "Nuevo costo fijo"}</legend>
-            <label><span>Concepto</span><input required maxLength={120} {...field("concept")} /></label>
+            <label><span>Concepto</span><input autoFocus required maxLength={120} placeholder="Ej. Internet de la oficina" {...field("concept")} /></label>
             <label><span>Día del mes</span><input required type="number" min={1} max={31} step={1} {...field("due_day")} /></label>
             <label><span>Monto opcional (Q)</span><input type="number" min="0.01" max="9999999999.99" step="0.01" {...field("amount_gtq")} /></label>
-            <button type="submit">{busy ? "Guardando…" : "Guardar"}</button>
-            <button type="button" onClick={() => setForm(null)}>Cancelar</button>
+            <div className="fixed-costs-actions">
+              <button type="button" onClick={() => setForm(null)}>Cancelar</button>
+              <button type="submit" className="fixed-costs-primary">{busy ? "Guardando…" : "Guardar costo"}</button>
+            </div>
           </fieldset>
         </form>
       )}
-      {items?.length === 0 && <p>Aún no hay costos fijos registrados.</p>}
+      {items?.length === 0 && !form && <div className="fixed-costs-empty"><strong>Aún no hay costos fijos registrados</strong><p>Agrega el primer pago mensual para programar su aviso.</p></div>}
       {items?.length > 0 && (
         <div className="finance-table-wrap">
           <table className="finance-table">
@@ -79,7 +87,7 @@ export default function FixedCostsPanel({ supabase }) {
                   <td>{item.concept}</td>
                   <td>{item.due_day}</td>
                   <td>{item.amount_gtq == null ? "—" : currency.format(item.amount_gtq)}</td>
-                  <td>{item.active ? "Activo" : "Pausado"}</td>
+                  <td><span className={item.active ? "fixed-costs-status active" : "fixed-costs-status"}>{item.active ? "Activo" : "Pausado"}</span></td>
                   <td>
                     <button type="button" disabled={busy || Boolean(form)} onClick={() => setForm({ ...item, amount_gtq: item.amount_gtq ?? "" })}>Editar</button>{" "}
                     <button type="button" disabled={busy || Boolean(form)} onClick={() => save({ ...item, active: !item.active })}>{item.active ? "Pausar" : "Reactivar"}</button>
@@ -90,6 +98,7 @@ export default function FixedCostsPanel({ supabase }) {
           </table>
         </div>
       )}
-    </details>
+      </div>
+    </section>
   );
 }

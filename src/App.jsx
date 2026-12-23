@@ -1208,6 +1208,9 @@ function App() {
 
   // V20 · Historial de cotizaciones
   const [activeView, setActiveView] = useState(() => new URLSearchParams(window.location.search).get("view") === "finance" ? "finance" : "new");
+  const [financeSection, setFinanceSection] = useState(() =>
+    new URLSearchParams(window.location.search).get("section") === "fixed-costs" ? "fixed-costs" : "summary"
+  );
   // V39.7.9.5 · NAVEGACION MOBILE INTERNA
   const [internalMobileMoreOpen, setInternalMobileMoreOpen] = useState(false);
   const [quotationSearch, setQuotationSearch] = useState("");
@@ -6313,7 +6316,10 @@ Quisiera coordinar con ustedes los siguientes pasos para iniciar la gestión de 
         <AdminNotificationBell
           supabase={supabase}
           userId={session?.user?.id || null}
-          onFinanceReminder={canUseTenantFinance ? () => setActiveView("finance") : undefined}
+          onFinanceReminder={canUseTenantFinance ? () => {
+            setFinanceSection("fixed-costs");
+            setActiveView("finance");
+          } : undefined}
           onCustomsReport={id => {
             openCustomsView();
             setCustomsTab("reports");
@@ -6910,6 +6916,8 @@ Quisiera coordinar con ustedes los siguientes pasos para iniciar la gestión de 
           <DucaCorrelativesPage supabase={supabase} />
         ) : activeView === "finance" && canUseTenantFinance ? (
           <FinanceDashboard
+  section={financeSection}
+  onSectionChange={setFinanceSection}
   supabase={supabase}
   officeName={tenantBrandName}
   isWhiteLabelClient={isWhiteLabelClient}

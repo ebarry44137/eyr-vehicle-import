@@ -3,7 +3,7 @@ import { supabase } from "../../supabaseClient";
 import "./assistant.css";
 
 const welcome="¡Hola! Dios te bendiga! 👋🏼 Bienvenido a EyR Solutions.\n\nSoy tu asistente virtual y estoy aquí para ayudarte con el proceso de importación de tu vehículo a Guatemala. 👷🏽‍♂️\n\nCuéntame, ¿estás pensando en enviar un vehículo desde Estados Unidos, ya lo enviaste o necesitas ayuda con alguna otra gestión?";
-const contactForm={name:"",phone:"",vin:"",consent:false};
+const contactForm={name:"",phone:"",consent:false};
 const params=new URLSearchParams(window.location.search);
 const demo=params.get("demo")==="1" && (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||/\.vercel\.app$/.test(location.hostname));
 
@@ -115,7 +115,9 @@ export function WebAssistant() {
     if(busy||!contact.consent) return;
     setBusy(true);setError("");
     try {
-      if(demo) sessionStorage.setItem("eyr-assistant-demo",JSON.stringify({id,...contact,created_at:new Date().toISOString(),messages,summary:demoState.summary,status:"nueva",consent_at:new Date().toISOString()}));
+      const capturedVin = ["vehiculo","embarcado"].includes(demoState.intent) ? demoState.values[0]?.trim().toUpperCase() : "";
+      const vin = /^[A-HJ-NPR-Z0-9]{17}$/.test(capturedVin || "") ? capturedVin : null;
+      if(demo) sessionStorage.setItem("eyr-assistant-demo",JSON.stringify({id,...contact,vin,created_at:new Date().toISOString(),messages,summary:demoState.summary,status:"nueva",consent_at:new Date().toISOString()}));
       else await invoke({id,contact});
       setSaved(true);
     } catch(e){setError(e.message);}
@@ -137,7 +139,7 @@ export function WebAssistant() {
         ? <form onSubmit={submit}>
           <label>Nombre<input required maxLength={100} value={contact.name} onChange={e=>setContact({...contact,name:e.target.value})}/></label>
           <label>WhatsApp con código de país<input required type="tel" placeholder="+502…" value={contact.phone} onChange={e=>setContact({...contact,phone:e.target.value})}/></label>
-          <label>VIN (opcional)<input maxLength={17} value={contact.vin} onChange={e=>setContact({...contact,vin:e.target.value})}/></label>
+
           <label className="eyr-chat-consent"><input type="checkbox" required checked={contact.consent} onChange={e=>setContact({...contact,consent:e.target.checked})}/> Acepto que EyR me contacte por WhatsApp</label>
           <button disabled={busy} type="submit">{busy?"Guardando…":"Solicitar contacto"}</button>
         </form>

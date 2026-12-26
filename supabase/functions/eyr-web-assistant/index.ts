@@ -161,17 +161,18 @@ Deno.serve(async req => {
   if (typeof id !== "string" || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(id)) return reply(400,{error:"Sesión inválida."});
   const db = createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   if (request.contact) {
-    const {name:rawName,phone:rawPhone,vin:rawVin,consent}=request.contact;
+    const {name:rawName,phone:rawPhone,consent}=request.contact;
     const name=typeof rawName==="string"?rawName.trim():"";
     const phone=typeof rawPhone==="string"?rawPhone.trim().replace(/[\s()-]/g,""):"";
-    const vin=typeof rawVin==="string"?rawVin.trim().toUpperCase():"";
-    if (consent !== true || name.length < 2 || name.length > 100 || !/^\+[1-9]\d{7,14}$/.test(phone) || (vin && !/^[A-HJ-NPR-Z0-9]{17}$/.test(vin))) return reply(400,{error:"Revisa tu nombre, WhatsApp con código de país, VIN si lo ingresaste y permiso de contacto."});
+    if (consent !== true || name.length < 2 || name.length > 100 || !/^\+[1-9]\d{7,14}$/.test(phone)) return reply(400,{error:"Revisa tu nombre, WhatsApp con código de país y permiso de contacto."});
     const {data:chat,error:readError}=await db.from("web_assistant_chats").select("details,lease,consent_at").eq("id",id).maybeSingle();
     if (readError) return reply(500,{error:"No se pudo revisar la solicitud."});
     if (chat?.consent_at) return reply(200,{saved:true});
     if (!chat?.details?.ready || chat.lease) return reply(409,{error:"Completa las preguntas antes de solicitar contacto."});
+    const capturedVin=String(chat.details.fields?.vin || "").trim().toUpperCase();
+    const vin=/^[A-HJ-NPR-Z0-9]{17}$/.test(capturedVin) ? capturedVin : null;
     const {data:saved,error}=await db.from("web_assistant_chats").update({
-      name,phone,vin:vin||null,consent_at:new Date().toISOString(),
+      name,phone,vin,consent_at:new Date().toISOString(),
     }).eq("id",id).is("consent_at",null).is("lease",null).eq("details->>ready","true").select("id").maybeSingle();
     if (error || !saved) return reply(503,{error:"No se pudo guardar el contacto. Intenta nuevamente."});
     await notifyAdvisors(db, id).catch(()=>console.error("Assistant push delivery failed"));

@@ -20,3 +20,36 @@
 .eyr-sellers article,.eyr-sellers form{background:white;border:1px solid #d7e2eb;border-radius:12px;margin:14px 0;padding:16px}
 .eyr-sellers-actions{flex-wrap:wrap;margin:12px 0}
 .eyr-sellers-summary{white-space:pre-wrap}
+
+.eyr-assistant-page{max-width:1250px;margin:0 auto;padding:clamp(16px,4vw,56px);display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:24px;min-height:100dvh;align-content:center}
+.eyr-assistant-intro{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;min-height:610px;border-radius:22px;padding:clamp(22px,4vw,48px);color:white;background:#0a2238 url('/commercial/port.webp') center/cover}
+.eyr-assistant-intro::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(165deg,#071c30ea,#07284280 52%,#07192ef5)}
+.eyr-assistant-intro a{align-self:flex-start;color:white;text-decoration:none;font-weight:700}
+.eyr-assistant-intro h1{color:white;font-size:clamp(2.6rem,4.9vw,4.8rem);line-height:1.02;letter-spacing:-.055em;margin:0 0 20px}
+.eyr-assistant-intro p{color:#e8eff6;font-size:1.06rem;max-width:32ch;margin:0}
+.eyr-assistant-page .eyr-chat{position:static;width:100%;height:min(740px,calc(100dvh - 84px));min-height:610px;max-height:none;border-radius:22px}
+.eyr-chat header{justify-content:flex-start;gap:12px;padding:15px 18px;background:linear-gradient(120deg,#0b2742,#174974)}
+.eyr-chat header strong,.eyr-chat header small{display:block}
+.eyr-chat header small{color:#d1dfec;font-size:.78rem;margin-top:3px}
+.eyr-chat header button{margin-left:auto}
+.eyr-chat-avatar{display:grid;place-items:center;flex:0 0 43px;height:43px;border-radius:12px;background:#edb94f;color:#10293f;font-weight:850;font-size:.83rem}
+.eyr-chat-notice{flex-shrink:0;margin:0;padding:12px 18px;border-bottom:1px solid #dfe8ef;background:#f5f8fb;color:#4b6276}
+.eyr-chat-log{flex:1;min-height:70px;padding:5px 18px 12px;overscroll-behavior:contain}
+.eyr-chat-log p{width:fit-content;max-width:91%;margin:10px 0;padding:12px 14px;line-height:1.48;border-radius:4px 15px 15px}
+.eyr-chat-log p.user{margin-left:auto;background:#fff0cc;border-radius:15px 4px 15px 15px}
+.eyr-chat-log p.eyr-chat-thinking{color:#52687c}
+.eyr-chat-log p.eyr-chat-saved{background:#e7f5ec;color:#1a603b}
+.eyr-chat-input,.eyr-chat-contact{flex-shrink:0}
+.eyr-chat form.eyr-chat-compose{padding:12px 16px;border:0}
+.eyr-chat-compose input{min-height:42px}
+.eyr-chat-compose button,.eyr-chat-contact button{min-height:42px;background:#eab64b;color:#10293f}
+.eyr-chat-suggestions{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px}
+.eyr-chat-suggestions button{background:#f0f6fb;color:#193e5b;border:1px solid #d2e0eb;font-size:.78rem;padding:7px 10px}
+.eyr-chat-error{margin:0;padding:8px 16px;color:#922d2d;background:#fff0f0;font-size:.86rem}
+@media(max-width:750px){
+  .eyr-assistant-page{grid-template-columns:1fr;gap:10px;align-content:start}
+  .eyr-assistant-intro{min-height:0;padding:16px 20px;gap:20px}
+  .eyr-assistant-intro h1{font-size:1.65rem;letter-spacing:-.03em;margin-bottom:7px}
+  .eyr-assistant-intro p{font-size:.9rem;max-width:none}
+  .eyr-assistant-page .eyr-chat{min-height:500px;height:calc(100dvh - 185px)}
+}

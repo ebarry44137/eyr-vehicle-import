@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "../../supabaseClient";
 import "./assistant.css";
 
@@ -80,11 +80,12 @@ function sampleAnswer(text, state) {
   };
 }
 
-export function WebAssistant() {
+export function WebAssistant({ standalone = false }) {
   const [open,setOpen]=useState(location.pathname==="/asistente"||params.get("asistente")==="1");
   const [id]=useState(()=>crypto.randomUUID());
   const [messages,setMessages]=useState([]);
   const [draft,setDraft]=useState("");
+  const composer=useRef(null);
   const [contact,setContact]=useState(contactForm);
   const [ready,setReady]=useState(false);
   const [demoState,setDemoState]=useState({intent:null,values:[]});
@@ -92,11 +93,11 @@ export function WebAssistant() {
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
   useEffect(()=>{
-    if(!open) return;
+    if(!open || standalone) return;
     const close=e=>{if(e.key==="Escape")setOpen(false);};
     window.addEventListener("keydown",close);
     return ()=>window.removeEventListener("keydown",close);
-  },[open]);
+  },[open,standalone]);
   async function send(e) {
     e.preventDefault();
     if(busy||!draft.trim()) return;
@@ -123,31 +124,51 @@ export function WebAssistant() {
     } catch(e){setError(e.message);}
     finally{setBusy(false);}
   }
-  return <div className="eyr-assistant">
-    {!open && <button type="button" className="eyr-chat-trigger" onClick={()=>setOpen(true)}>Asistente EyR</button>}
-    {open && <section className="eyr-chat" aria-label="Asistente virtual de EyR">
-      <header><strong>Asistente EyR</strong><button type="button" onClick={()=>setOpen(false)} aria-label="Cerrar asistente">×</button></header>
+  const conversation = <section className="eyr-chat" aria-label="Asistente virtual de EyR">
+      <header>
+        <span className="eyr-chat-avatar" aria-hidden="true">E&amp;R</span>
+        <div><strong>Asistente EyR</strong><small>Agencia aduanal y logística</small></div>
+        {!standalone && <button type="button" onClick={()=>setOpen(false)} aria-label="Cerrar asistente">×</button>}
+      </header>
       {demo && <p className="eyr-chat-notice">Modo de prueba · Respuestas simuladas. Usa datos ficticios.</p>}
-      <p className="eyr-chat-notice">Conversas con un asistente virtual. Guardamos el chat para dar seguimiento a tu consulta.</p>
+      <p className="eyr-chat-notice">Soy un asistente virtual. EyR guarda esta conversación para dar seguimiento a tu consulta.</p>
       <div className="eyr-chat-log" role="log" aria-live="polite" ref={el=>{if(el)el.scrollTop=el.scrollHeight;}}>
         <p>{welcome}</p>
         {messages.map((m,i)=><p className={m.role} key={i}>{m.content}</p>)}
-        {saved && <p>{demo?"Ficha de prueba guardada.":"Tu solicitud quedó guardada. Un asesor de EyR te escribirá por WhatsApp para continuar."}</p>}
+        {busy && !ready && <p className="eyr-chat-thinking">Estoy revisando tu consulta…</p>}
+        {saved && <p className="eyr-chat-saved">{demo?"Ficha de prueba guardada.":"Tu solicitud quedó guardada. Un asesor de EyR te escribirá por WhatsApp para continuar."}</p>}
       </div>
-      {error && <p role="alert" className="eyr-chat-notice">{error}</p>}
+      {error && <p role="alert" className="eyr-chat-error">{error}</p>}
       {!saved && (ready
-        ? <form onSubmit={submit}>
+        ? <form className="eyr-chat-contact" onSubmit={submit}>
           <label>Nombre<input required maxLength={100} value={contact.name} onChange={e=>setContact({...contact,name:e.target.value})}/></label>
           <label>WhatsApp con código de país<input required type="tel" placeholder="+502…" value={contact.phone} onChange={e=>setContact({...contact,phone:e.target.value})}/></label>
-
           <label className="eyr-chat-consent"><input type="checkbox" required checked={contact.consent} onChange={e=>setContact({...contact,consent:e.target.checked})}/> Acepto que EyR me contacte por WhatsApp</label>
           <button disabled={busy} type="submit">{busy?"Guardando…":"Solicitar contacto"}</button>
         </form>
-        : <form className="eyr-chat-compose" onSubmit={send}>
-          <input aria-label="Tu mensaje" value={draft} maxLength={1500} onChange={e=>setDraft(e.target.value)} placeholder="Escribe tu consulta"/>
-          <button type="submit" disabled={busy||!draft.trim()}>{busy?"…":"Enviar"}</button>
-        </form>)}
-    </section>}
+        : <div className="eyr-chat-input">
+          {messages.length===0 && !busy && <div className="eyr-chat-suggestions" aria-label="Consultas sugeridas">
+            {[["Importar vehículo","Quiero importar un vehículo."],["Cotizar mercadería","Quiero cotizar un envío de mercadería."],["Mi vehículo ya viene","Mi vehículo ya viene en camino."]].map(([label,query])=>
+              <button key={label} type="button" onClick={()=>{setDraft(query);composer.current?.focus();}}>{label}</button>
+            )}
+          </div>}
+          <form className="eyr-chat-compose" onSubmit={send}>
+            <input ref={composer} aria-label="Tu mensaje" value={draft} maxLength={1500} onChange={e=>setDraft(e.target.value)} placeholder="Escribe tu consulta"/>
+            <button type="submit" disabled={busy||!draft.trim()}>{busy?"…":"Enviar"}</button>
+          </form>
+        </div>)}
+    </section>;
+
+  if (standalone) return <main className="eyr-assistant eyr-assistant-page">
+    <aside className="eyr-assistant-intro">
+      <a href="/">← Volver a EyR Solutions</a>
+      <div><h1>¿Qué necesitas importar?</h1><p>Cuéntanos qué quieres enviar o en qué etapa va tu gestión. Te ayudamos a dar el siguiente paso.</p></div>
+    </aside>
+    {conversation}
+  </main>;
+
+  return <div className="eyr-assistant">
+    {open ? conversation : <button type="button" className="eyr-chat-trigger" onClick={()=>setOpen(true)}>Asistente EyR</button>}
   </div>;
 }
 

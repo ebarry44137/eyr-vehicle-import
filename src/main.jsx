@@ -25,7 +25,7 @@ createRoot(document.getElementById("root")).render(
     {isSellerInbox ? (
       <Suspense fallback={<p role="status">Cargando bandeja…</p>}><SellerInbox /></Suspense>
     ) : isAssistant ? (
-      <main className="eyr-sellers"><h1>EyR Solutions</h1><a href="/">Volver al sitio</a></main>
+      <Suspense fallback={<p role="status">Cargando asistente…</p>}><WebAssistant standalone /></Suspense>
     ) : isQuoteVerification ? (
       <Suspense fallback={<p role="status">Cargando verificación…</p>}>
         <PublicQuoteVerification />
@@ -35,7 +35,7 @@ createRoot(document.getElementById("root")).render(
         <PublicDispatchPhotos />
       </Suspense>
     ) : isUsaYard ? <UsaYardPage standalone /> : isClientPortal ? <ImporterPortalPage /> : <App />}
-    {!isSellerInbox && !isClientPortal && !isUsaYard && !/^\/app(?:\/|$)/.test(path) && (
+    {!isAssistant && !isSellerInbox && !isClientPortal && !isUsaYard && !/^\/app(?:\/|$)/.test(path) && (
       <Suspense fallback={null}><WebAssistant /></Suspense>
     )}
   </StrictMode>,

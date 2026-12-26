@@ -11,13 +11,22 @@ const PublicQuoteVerification = lazy(() => import("./modules/quote-verification/
 const isQuoteVerification = window.location.pathname.replace(/\/+$/, "") === "/verificar-cotizacion";
 const PublicDispatchPhotos = lazy(() => import("./modules/operation-files/PublicDispatchPhotos.jsx"));
 const isDispatchGallery = window.location.pathname.replace(/\/+$/, "") === "/fotos-despacho";
+const WebAssistant = lazy(() => import("./modules/web-assistant/WebAssistant.jsx").then(m => ({default:m.WebAssistant})));
+const SellerInbox = lazy(() => import("./modules/web-assistant/WebAssistant.jsx").then(m => ({default:m.SellerInbox})));
+const path = window.location.pathname.replace(/\/+$/, "") || "/";
+const isAssistant = path === "/asistente";
+const isSellerInbox = path === "/vendedores";
 const isClientPortal = window.location.pathname.startsWith("/portal");
 const isUsaYard = window.location.pathname === "/usa" || window.location.pathname.startsWith("/usa/");
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <Season />
-    {isQuoteVerification ? (
+    {isSellerInbox ? (
+      <Suspense fallback={<p role="status">Cargando bandeja…</p>}><SellerInbox /></Suspense>
+    ) : isAssistant ? (
+      <Suspense fallback={<p role="status">Cargando asistente…</p>}><WebAssistant standalone /></Suspense>
+    ) : isQuoteVerification ? (
       <Suspense fallback={<p role="status">Cargando verificación…</p>}>
         <PublicQuoteVerification />
       </Suspense>
@@ -26,5 +35,8 @@ createRoot(document.getElementById("root")).render(
         <PublicDispatchPhotos />
       </Suspense>
     ) : isUsaYard ? <UsaYardPage standalone /> : isClientPortal ? <ImporterPortalPage /> : <App />}
+    {!isAssistant && !isSellerInbox && !isClientPortal && !isUsaYard && !/^\/app(?:\/|$)/.test(path) && (
+      <Suspense fallback={null}><WebAssistant /></Suspense>
+    )}
   </StrictMode>,
 );

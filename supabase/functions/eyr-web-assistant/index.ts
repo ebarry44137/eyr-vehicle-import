@@ -196,11 +196,15 @@ Deno.serve(async req => {
       body:JSON.stringify({
         model:"gpt-6-luna",store:false,max_output_tokens:1200,reasoning:{effort:"none"},
         instructions:instructions+"\nDevuelve respuesta breve SIN preguntas: el servidor agregará la siguiente pregunta. Extrae solo datos explícitos, deja vacío si se desconoce; si el usuario indica que no dispone de un dato, registra «no disponible». No solicites nombre ni teléfono ni prometas contacto. Clasifica como general si solo es pregunta informativa.\nINFORMACIÓN DEL NEGOCIO:\n"+info.content,
-        input:chat.messages,
+        input:chat.messages.map(({role,content}:{role:string;content:string})=>({role,content})),
         text:{format:{type:"json_schema",name:"eyr_intake",strict:true,schema:{type:"object",additionalProperties:false,required:["answer","intent","fields"],properties:{answer:{type:"string"},intent:{type:"string",enum:["general","vehiculo","embarcado","carga","reclamo","expediente","asesoria","pacas"]},fields:{type:"object",additionalProperties:false,required:keys,properties:fields}}}}},
       }),
     });
-    if(!output.ok) throw new Error("OpenAI unavailable");
+    if(!output.ok) {
+      const failure=await output.json().catch(()=>null);
+      console.warn("OpenAI request failed",output.status,failure?.error?.code || failure?.error?.type || "");
+      throw new Error("OpenAI unavailable");
+    }
     const result=await output.json();
     const outputText=result.output?.flatMap((x:{content?:{type:string;text:string}[]})=>x.content||[]).find((x:{type:string})=>x.type==="output_text")?.text;
     const parsed=JSON.parse(outputText||"");

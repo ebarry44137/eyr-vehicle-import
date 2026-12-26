@@ -130,18 +130,20 @@ const questions: Record<string,string> = {
   detalle:"¿Me puedes contar brevemente qué necesitas revisar?",
 };
 
-async function notifyAdvisor(db: ReturnType<typeof createClient>, advisor: string, id: string) {
-  const {data,error}=await db.from("notification_devices").select("fcm_token").eq("user_id",advisor).eq("active",true).limit(10);
+async function notifyAdvisors(db: ReturnType<typeof createClient>, id: string) {
+  const {data,error}=await db.rpc("web_assistant_alert_devices");
   if(error) throw error;
   if(!data?.length) return;
   const token=await googleAccessToken();
-  await Promise.all(data.map(device=>sendToToken(token,device.fcm_token,{
+  const results=await Promise.allSettled(data.map((device:{fcm_token:string})=>sendToToken(token,device.fcm_token,{
     title:"Nueva consulta del asistente EyR",
     body:"Hay una ficha lista para seguimiento.",
     url:"/vendedores",
     tag:"eyr-web-assistant-"+id,
     type:"WEB_ASSISTANT_LEAD",
   })));
+  const failed=results.filter(result=>result.status==="rejected" || !result.value.ok).length;
+  if(failed) console.warn("Assistant push failures",failed);
 }
 
 Deno.serve(async req => {
@@ -168,12 +170,11 @@ Deno.serve(async req => {
     if (readError) return reply(500,{error:"No se pudo revisar la solicitud."});
     if (chat?.consent_at) return reply(200,{saved:true});
     if (!chat?.details?.ready || chat.lease) return reply(409,{error:"Completa las preguntas antes de solicitar contacto."});
-    const advisor=Deno.env.get("EYR_ASSISTANT_ADVISOR_ID")||null;
     const {data:saved,error}=await db.from("web_assistant_chats").update({
-      name,phone,vin:vin||null,consent_at:new Date().toISOString(),assigned_to:advisor,
+      name,phone,vin:vin||null,consent_at:new Date().toISOString(),
     }).eq("id",id).is("consent_at",null).is("lease",null).eq("details->>ready","true").select("id").maybeSingle();
     if (error || !saved) return reply(503,{error:"No se pudo guardar el contacto. Intenta nuevamente."});
-    if (advisor) await notifyAdvisor(db, advisor, id).catch(()=>console.error("Assistant push delivery failed"));
+    await notifyAdvisors(db, id).catch(()=>console.error("Assistant push delivery failed"));
     return reply(200,{saved:true});
   }
   const message=typeof request.text==="string"?request.text.trim():"";

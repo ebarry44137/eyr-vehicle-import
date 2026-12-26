@@ -150,8 +150,45 @@ export function WebAssistant() {
 }
 
 const states=["nueva","contactada","cotizada","ganada","descartada"];
+function AlertSettings() {
+  const [staff,setStaff]=useState(null);
+  const [busy,setBusy]=useState(false);
+  const [message,setMessage]=useState("");
+  const [error,setError]=useState("");
+
+  async function load(user,enabled) {
+    setBusy(true);setError("");setMessage("");
+    try {
+      const {data,error}=await supabase.rpc("web_assistant_alert_settings",
+        user ? {p_user:user,p_enabled:enabled} : {});
+      if(error) throw error;
+      setStaff(data);
+      if(user) setMessage("Destinatarios actualizados.");
+    } catch(e) {
+      setError(e.message || "No se pudieron cargar los destinatarios.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  useEffect(()=>{load();},[]);
+  return <section aria-labelledby="assistant-settings-title">
+    <h2 id="assistant-settings-title">Destinatarios de avisos</h2>
+    <p>Activa a las personas que deben recibir el push cuando entra una consulta con permiso de contacto.</p>
+    {error && <p role="alert">{error}</p>}
+    {message && <p role="status">{message}</p>}
+    {!staff && busy && <p role="status">Cargando equipo…</p>}
+    {!staff && error && <button type="button" onClick={()=>load()}>Reintentar</button>}
+    {staff?.map(person => <label className="eyr-sellers-actions" key={person.user_id}>
+      <span><input type="checkbox" checked={person.receives_alerts} disabled={busy}
+        onChange={event=>load(person.user_id,event.target.checked)} /> {person.full_name}</span>
+    </label>)}
+  </section>;
+}
+
 export function SellerInbox() {
   const [access,setAccess]=useState(null);
+  const [settings,setSettings]=useState(false);
   const [rows,setRows]=useState([]);
   const [info,setInfo]=useState("");
   const [metrics,setMetrics]=useState(null);
@@ -203,7 +240,9 @@ export function SellerInbox() {
     {error && <p role="alert">{error}</p>}
     {access===null && <p role="status">Verificando acceso…</p>}
     {access===false && <form onSubmit={signIn}><p>Acceso exclusivo para vendedores autorizados.</p><label>Correo<input type="email" required value={email} onChange={e=>setEmail(e.target.value)}/></label><label>Contraseña<input type="password" required value={password} onChange={e=>setPassword(e.target.value)}/></label><button type="submit">Iniciar sesión</button></form>}
-    {access && <>
+    {access?.can_edit_info && <nav className="eyr-sellers-actions" aria-label="Asistente EyR"><button type="button" aria-pressed={!settings} onClick={()=>setSettings(false)}>Consultas</button><button type="button" aria-pressed={settings} onClick={()=>setSettings(true)}>Configuración</button></nav>}
+    {access?.can_edit_info && settings && <AlertSettings />}
+    {access && !settings && <>
       <p>{demo?"Demostración · ":""}{rows.filter(r=>r.consent_at&&r.status==="nueva").length} solicitudes nuevas con contacto</p>
       {totals && <p>Actividad del mes · {totals.chats} conversaciones · {totals.client} mensajes del cliente · {totals.assistant} respuestas · {totals.contacts} consultas con contacto</p>}
       <button type="button" onClick={load}>Actualizar</button>

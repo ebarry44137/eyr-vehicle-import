@@ -5,7 +5,7 @@ import "./assistant.css";
 const welcome="¡Hola! Dios te bendiga! 👋🏼 Bienvenido a EyR Solutions.\n\nSoy tu asistente virtual y estoy aquí para ayudarte con el proceso de importación de tu vehículo a Guatemala. 👷🏽‍♂️\n\nCuéntame, ¿estás pensando en enviar un vehículo desde Estados Unidos, ya lo enviaste o necesitas ayuda con alguna otra gestión?";
 const contactForm={name:"",phone:"",vin:"",consent:false};
 const params=new URLSearchParams(window.location.search);
-const demo=params.get("demo")==="1" && (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||/-git-.*\.vercel\.app$/.test(location.hostname));
+const demo=params.get("demo")==="1" && (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||/\.vercel\.app$/.test(location.hostname));
 
 async function invoke(payload) {
   const {data,error}=await supabase.functions.invoke("eyr-web-assistant",{body:payload});

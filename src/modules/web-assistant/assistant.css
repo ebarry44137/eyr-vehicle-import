@@ -32,7 +32,7 @@
 .eyr-chat header strong,.eyr-chat header small{display:block}
 .eyr-chat header small{color:#d1dfec;font-size:.78rem;margin-top:3px}
 .eyr-chat header button{margin-left:auto}
-.eyr-chat-avatar{display:grid;place-items:center;flex:0 0 43px;height:43px;border-radius:12px;background:#edb94f;color:#10293f;font-weight:850;font-size:.83rem}
+.eyr-chat-logo{display:block;flex:none;width:clamp(76px, 13vw, 110px);height:46px;object-fit:contain;object-position:center}
 .eyr-chat-notice{flex-shrink:0;margin:0;padding:12px 18px;border-bottom:1px solid #dfe8ef;background:#f5f8fb;color:#4b6276}
 .eyr-chat-log{flex:1;min-height:70px;padding:5px 18px 12px;overscroll-behavior:contain}
 .eyr-chat-log p{width:fit-content;max-width:91%;margin:10px 0;padding:12px 14px;line-height:1.48;border-radius:4px 15px 15px}

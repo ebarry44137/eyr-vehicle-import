@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "../../supabaseClient";
+import eyrSolutionsLogo from "../../assets/eyr-solutions-logo.png";
 import "./assistant.css";
 
 const welcome="¡Hola! Dios te bendiga! 👋🏼 Bienvenido a EyR Solutions.\n\nSoy tu asistente virtual y estoy aquí para ayudarte con el proceso de importación de tu vehículo a Guatemala. 👷🏽‍♂️\n\nCuéntame, ¿estás pensando en enviar un vehículo desde Estados Unidos, ya lo enviaste o necesitas ayuda con alguna otra gestión?";
@@ -126,7 +127,7 @@ export function WebAssistant({ standalone = false }) {
   }
   const conversation = <section className="eyr-chat" aria-label="Asistente virtual de EyR">
       <header>
-        <span className="eyr-chat-avatar" aria-hidden="true">E&amp;R</span>
+        <img className="eyr-chat-logo" src={eyrSolutionsLogo} alt="EyR Solutions" />
         <div><strong>Asistente EyR</strong><small>Agencia aduanal y logística</small></div>
         {!standalone && <button type="button" onClick={()=>setOpen(false)} aria-label="Cerrar asistente">×</button>}
       </header>

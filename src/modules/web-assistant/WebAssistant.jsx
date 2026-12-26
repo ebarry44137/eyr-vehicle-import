@@ -16,12 +16,68 @@ async function invoke(payload) {
   return data;
 }
 
-function sampleAnswer(text, turns) {
-  if (/pacas/i.test(text)) return {answer:"Por ahora no trabajamos con pacas."};
-  if (/zelle/i.test(text)) return {answer:"El único medio de pago es la transferencia a cuentas autorizadas."};
-  if (/(baj[oa].*factura|factura.*(baj|alter))/i.test(text)) return {answer:"No puedo ayudar a alterar el valor de una factura."};
-  const questions=["¿Cuál es el VIN del vehículo?","¿Desde qué ciudad y estado se enviará?","¿Enciende y rueda?","¿Tienes título y factura?","¿Lo llevarás a la yarda o necesitas grúa?","¿Cuál es el destino final?"];
-  return turns<questions.length ? {answer:questions[turns]} : {answer:"Ya tengo los datos para que un asesor revise tu solicitud.",ready:true};
+const demoFlows = {
+  carga: [
+    ["Mercadería", "¿Qué tipo de mercadería necesitas enviar?", /[a-z]{3}/],
+    ["Origen", "¿Desde qué ciudad y país se enviará?", /[a-z]{2}/],
+    ["Destino", "¿A qué ciudad o país debe llegar?", /[a-z]{2}/],
+    ["Peso o medidas", "¿Tienes el peso o las medidas aproximadas?", /\d/],
+  ],
+  vehiculo: [
+    ["VIN", "¿Cuál es el VIN? Si aún no lo tienes, puedes decirme «no lo tengo».", /\b[a-hj-npr-z0-9]{17}\b/i],
+    ["Origen", "¿Desde qué ciudad y estado se enviará?", /[a-z]{2}/],
+    ["Condición", "¿El vehículo enciende y rueda?", /\b(si|no|enciende|rueda|chocado)\b/],
+    ["Documentos", "¿Tienes el título y la factura?", /\b(si|no|titulo|factura|ambos)\b/],
+    ["Transporte", "¿Lo llevarás a la yarda o necesitas grúa?", /yarda|grua|remolque/],
+    ["Destino", "¿Cuál es el destino final en Guatemala?", /[a-z]{2}/],
+  ],
+  embarcado: [
+    ["VIN", "¿Cuál es el VIN del vehículo?", /\b[a-hj-npr-z0-9]{17}\b/i],
+    ["Embarcador", "¿Con qué embarcador viene?", /[a-z]{2}/],
+    ["Puerto", "¿A qué puerto llega?", /[a-z]{2}/],
+    ["Documento de transporte", "¿Tienes el número del documento de transporte?", /\d/],
+  ],
+  seguimiento: [["Referencia", "¿Puedes compartir el VIN o número de expediente?", /\d/]],
+  reclamo: [["Detalle", "¿Qué ocurrió? Un asesor puede revisar tu caso.", /[a-z]{4}/]],
+};
+
+function sampleAnswer(text, state) {
+  const normalized = text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  const answerOnly = answer => ({ answer, state });
+  if (/pacas/.test(normalized)) return answerOnly("Por ahora no trabajamos con pacas.");
+  if (/zelle|forma de pago|como (puedo )?pagar/.test(normalized)) return answerOnly("El medio de pago es la transferencia a cuentas autorizadas. El equipo te comparte las instrucciones.");
+  if (/(baj[oa].*factura|factura.*(baj|alter)|alter.*factura)/.test(normalized)) return answerOnly("No puedo ayudar a alterar el valor de una factura.");
+  if (/horario|a que hora|horas de atencion/.test(normalized)) return answerOnly("Atendemos de lunes a viernes de 8:00 a 12:00 y de 14:00 a 18:00, y sábados de 8:00 a 12:00, hora de Guatemala.");
+  if (/direccion|donde (esta|queda)|ubicacion/.test(normalized)) return answerOnly("Nuestra oficina está en 9 calle, 1 avenida, Puerto Barrios, Izabal. Si buscas la yarda en EE. UU., está en 1031 68TH ST, Rosedale, MD 21237. Confirma la recepción antes de llevar el vehículo.");
+  if (/cuanto tarda|cuanto demora|tiempo de transito/.test(normalized)) return answerOnly("El tránsito marítimo estimado de Baltimore a Santo Tomás de Castilla es de 21 días. No incluye la espera antes del embarque ni la gestión aduanal.");
+  const intent = /reclamo|queja/.test(normalized) ? "reclamo"
+    : /expediente|seguimiento|donde va mi/.test(normalized) ? "seguimiento"
+    : /ya (lo envie|lo embarque|viene|esta en camino|esta en guatemala)/.test(normalized) ? "embarcado"
+    : /mercaderia|mercancia|maquinaria|\bcarga\b/.test(normalized) ? "carga"
+    : /carro|vehiculo|pickup|camioneta|\bmoto\b/.test(normalized) ? "vehiculo" : null;
+  if (intent && intent !== state.intent) {
+    const intro = intent === "carga" ? "La cotización depende del tipo de mercadería, la ruta y el peso o las medidas. "
+      : intent === "vehiculo" ? "Un asesor puede cotizar el envío según el vehículo y la ruta. "
+      : intent === "seguimiento" ? "Un asesor puede verificar el estado de tu expediente. " : "";
+    return { answer: intro + demoFlows[intent][0][1], state: { intent, values: [] } };
+  }
+  if (!state.intent) return answerOnly("Puedo orientarte sobre envíos de vehículos, mercadería, maquinaria o una gestión en curso. ¿Con cuál necesitas ayuda?");
+  const fields = demoFlows[state.intent];
+  const index = state.values.length;
+  const field = fields[index];
+  const unavailable = /^(no (lo |la |los |las )?tengo|no (lo )?se|no disponible)[.!]?$/.test(normalized);
+  if (!field) return { ...answerOnly("Ya puedes solicitar que te contacte un asesor."), ready: true };
+  if (/\?/.test(normalized) || (!field[2].test(normalized) && !unavailable)) {
+    return answerOnly("Para retomar tu solicitud, necesito este dato. " + field[1]);
+  }
+  const values = [...state.values, text];
+  const ready = values.length === fields.length;
+  const summary = fields.slice(0, values.length).map(([label], i) => label + ": " + values[i]).join("\n");
+  return {
+    answer: ready ? "Ya tengo los datos para que un asesor revise tu solicitud. Puedes dejar tus datos de contacto." : fields[values.length][1],
+    state: { intent: state.intent, values, summary },
+    ready,
+  };
 }
 
 export function WebAssistant() {
@@ -31,6 +87,7 @@ export function WebAssistant() {
   const [draft,setDraft]=useState("");
   const [contact,setContact]=useState(contactForm);
   const [ready,setReady]=useState(false);
+  const [demoState,setDemoState]=useState({intent:null,values:[]});
   const [saved,setSaved]=useState(false);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
@@ -46,8 +103,9 @@ export function WebAssistant() {
     const text=draft.trim();
     setBusy(true);setError("");
     try {
-      const data=demo?sampleAnswer(text,messages.length/2):await invoke({id,text,source:params.get("origen")==="whatsapp"?"whatsapp":"web"});
+      const data=demo?sampleAnswer(text,demoState):await invoke({id,text,source:params.get("origen")==="whatsapp"?"whatsapp":"web"});
       setMessages([...messages,{role:"user",content:text},{role:"assistant",content:data.answer}]);
+      if(demo) setDemoState(data.state);
       setDraft("");setReady(Boolean(data.ready));
     } catch(e){setError(e.message);}
     finally{setBusy(false);}
@@ -57,7 +115,7 @@ export function WebAssistant() {
     if(busy||!contact.consent) return;
     setBusy(true);setError("");
     try {
-      if(demo) sessionStorage.setItem("eyr-assistant-demo",JSON.stringify({id,...contact,created_at:new Date().toISOString(),messages,summary:"Demostración de una consulta de importación",status:"nueva",consent_at:new Date().toISOString()}));
+      if(demo) sessionStorage.setItem("eyr-assistant-demo",JSON.stringify({id,...contact,created_at:new Date().toISOString(),messages,summary:demoState.summary,status:"nueva",consent_at:new Date().toISOString()}));
       else await invoke({id,contact});
       setSaved(true);
     } catch(e){setError(e.message);}

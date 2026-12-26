@@ -1,0 +1,22 @@
+.eyr-assistant,.eyr-sellers{color:#15324d;font:inherit}
+.eyr-chat-trigger,.eyr-chat,.eyr-sellers a,.eyr-sellers button{border:0;border-radius:12px}
+.eyr-chat-trigger,.eyr-chat{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(94px + env(safe-area-inset-bottom));z-index:900}
+.eyr-chat-trigger,.eyr-chat button,.eyr-sellers button,.eyr-sellers a{background:#123957;color:white;font:inherit;font-weight:700;padding:10px 14px;border:0;border-radius:9px;cursor:pointer;text-decoration:none}
+.eyr-chat button:disabled{opacity:.6;cursor:default}
+.eyr-chat{width:min(410px,calc(100vw - 32px));max-height:calc(100dvh - 115px);background:white;box-shadow:0 16px 54px #122d4d40;display:flex;flex-direction:column;overflow:auto;border:1px solid #d7e2eb}
+.eyr-chat header{display:flex;justify-content:space-between;align-items:center;color:white;background:#123957;padding:10px 16px}
+.eyr-chat header button{font-size:22px;padding:2px 10px}
+.eyr-chat-notice{padding:6px 14px;margin:5px 0;font-size:13px;color:#415b72}
+.eyr-chat-log{padding:0 14px;min-height:70px;overflow:auto}
+.eyr-chat-log p{white-space:pre-wrap;overflow-wrap:anywhere;background:#eef4f8;padding:10px 12px;border-radius:10px;margin:8px 0}
+.eyr-chat-log .user{background:#f7edcf;margin-left:22px}
+.eyr-chat form{padding:12px;border-top:1px solid #d7e2eb}
+.eyr-chat-compose,.eyr-chat-consent,.eyr-sellers-actions{display:flex;align-items:center;gap:8px}
+.eyr-chat-compose input{flex:1;min-width:0}
+.eyr-chat label,.eyr-sellers label{display:grid;gap:4px;margin:6px 0}
+.eyr-chat .eyr-chat-consent{display:flex}
+.eyr-chat input,.eyr-sellers input,.eyr-sellers textarea,.eyr-sellers select{border:1px solid #ccd9e3;border-radius:8px;padding:8px;background:#fff;color:#15324d;font:inherit}
+.eyr-sellers{max-width:1000px;margin:20px auto;padding:20px}
+.eyr-sellers article,.eyr-sellers form{background:white;border:1px solid #d7e2eb;border-radius:12px;margin:14px 0;padding:16px}
+.eyr-sellers-actions{flex-wrap:wrap;margin:12px 0}
+.eyr-sellers-summary{white-space:pre-wrap}

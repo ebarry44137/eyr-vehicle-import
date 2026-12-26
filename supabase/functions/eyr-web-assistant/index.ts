@@ -146,6 +146,10 @@ async function notifyAdvisors(db: ReturnType<typeof createClient>, id: string) {
   if(failed) console.warn("Assistant push failures",failed);
 }
 
+function isGenericComplaint(text: string) {
+  return /^(?:(?:hola|buenas)[,!. ]+)?(?:(?:tengo|hay|quiero (?:poner|hacer|presentar)) (?:un |una ))?(?:reclamo|problema|queja|inconveniente)[.! ]*$/i.test(text.trim());
+}
+
 Deno.serve(async req => {
   const origin = req.headers.get("origin") || "";
   const allowed = (Deno.env.get("EYR_ASSISTANT_ORIGINS") || "").split(",").map(x=>x.trim()).includes(origin);
@@ -161,7 +165,7 @@ Deno.serve(async req => {
   if (typeof id !== "string" || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(id)) return reply(400,{error:"Sesión inválida."});
   const db = createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   if (request.contact) {
-    const {name:rawName,phone:rawPhone,consent}=request.contact;
+    const {name:rawName,phone:rawPhone,consent,complaint:rawComplaint}=request.contact;
     const name=typeof rawName==="string"?rawName.trim():"";
     const phone=typeof rawPhone==="string"?rawPhone.trim().replace(/[\s()-]/g,""):"";
     if (consent !== true || name.length < 2 || name.length > 100 || !/^\+[1-9]\d{7,14}$/.test(phone)) return reply(400,{error:"Revisa tu nombre, WhatsApp con código de país y permiso de contacto."});
@@ -169,10 +173,19 @@ Deno.serve(async req => {
     if (readError) return reply(500,{error:"No se pudo revisar la solicitud."});
     if (chat?.consent_at) return reply(200,{saved:true});
     if (!chat?.details?.ready || chat.lease) return reply(409,{error:"Completa las preguntas antes de solicitar contacto."});
+    const isComplaint=chat.details.intent==="reclamo";
+    const complaint=typeof rawComplaint==="string"?rawComplaint.trim():"";
+    if(isComplaint && (complaint.length<5 || complaint.length>800 || isGenericComplaint(complaint))) {
+      return reply(400,{error:"Cuéntanos qué ocurrió para que el asesor pueda revisar tu reclamo."});
+    }
+    const complaintFields=isComplaint?{
+      details:{...chat.details,fields:{...chat.details.fields,detalle:complaint}},
+      summary:"Reclamo · "+complaint,
+    }:{};
     const capturedVin=String(chat.details.fields?.vin || "").trim().toUpperCase();
     const vin=/^[A-HJ-NPR-Z0-9]{17}$/.test(capturedVin) ? capturedVin : null;
     const {data:saved,error}=await db.from("web_assistant_chats").update({
-      name,phone,vin,consent_at:new Date().toISOString(),
+      ...complaintFields,name,phone,vin,consent_at:new Date().toISOString(),
     }).eq("id",id).is("consent_at",null).is("lease",null).eq("details->>ready","true").select("id").maybeSingle();
     if (error || !saved) return reply(503,{error:"No se pudo guardar el contacto. Intenta nuevamente."});
     await notifyAdvisors(db, id).catch(()=>console.error("Assistant push delivery failed"));
@@ -197,7 +210,7 @@ Deno.serve(async req => {
       signal:AbortSignal.timeout(25000),
       body:JSON.stringify({
         model:"gpt-6-luna",store:false,max_output_tokens:1200,reasoning:{effort:"none"},
-        instructions:instructions+"\nDevuelve respuesta breve SIN preguntas: el servidor agregará la siguiente pregunta. Extrae solo datos explícitos, deja vacío si se desconoce; si el usuario indica que no dispone de un dato, registra «no disponible». No solicites nombre ni teléfono ni prometas contacto. Clasifica como general si solo es pregunta informativa.\nINFORMACIÓN DEL NEGOCIO:\n"+info.content,
+        instructions:instructions+"\nDevuelve respuesta breve SIN preguntas: el servidor agregará la siguiente pregunta. Extrae solo datos explícitos, deja vacío si se desconoce. Para un reclamo, copia en detalle un extracto literal de lo que el cliente dijo que pasó. Si solo anuncia que tiene un reclamo o problema, deja detalle vacío; si el usuario indica que no dispone de un dato, registra «no disponible». No solicites nombre ni teléfono ni prometas contacto. Clasifica como general si solo es pregunta informativa.\nINFORMACIÓN DEL NEGOCIO:\n"+info.content,
         input:chat.messages.map(({role,content}:{role:string;content:string})=>({role,content})),
         text:{format:{type:"json_schema",name:"eyr_intake",strict:true,schema:{type:"object",additionalProperties:false,required:["answer","intent","fields"],properties:{answer:{type:"string"},intent:{type:"string",enum:["general","vehiculo","embarcado","carga","reclamo","expediente","asesoria","pacas"]},fields:{type:"object",additionalProperties:false,required:keys,properties:fields}}}}},
       }),
@@ -218,13 +231,19 @@ Deno.serve(async req => {
     const intent=parsed.intent;
     const required=requirements[intent];
     const missing=required?.find(k=>!collected[k] && !(k==="expediente" && collected.vin));
-    const ready=Boolean(required && !missing);
-    const next=missing?questions[missing]:ready?"Si quieres que un asesor continúe contigo, completa tus datos de contacto.":"";
+    const isComplaint=intent==="reclamo";
+    const detail=collected.detalle || "";
+    const complaint=isComplaint && !isGenericComplaint(detail) && chat.messages.some(
+      (m:{role:string;content:string})=>m.role==="user" && m.content.includes(detail)
+    ) ? detail : "";
+    if(isComplaint && !complaint) delete collected.detalle;
+    const ready=isComplaint || Boolean(required && !missing);
+    const next=isComplaint?"Cuéntanos en el formulario qué ocurrió y cómo podemos contactarte.":missing?questions[missing]:ready?"Si quieres que un asesor continúe contigo, completa tus datos de contacto.":"";
     const answer=[String(parsed.answer||"").slice(0,1000),next].filter(Boolean).join("\n\n");
     const summary=[intent,...Object.entries(collected).map(([key,value])=>key.replaceAll("_"," ")+": "+value)].join("\n");
     const {data:saved,error:saveError}=await db.from("web_assistant_chats").update({details:{intent,fields:collected,ready},summary,messages:[...chat.messages,{role:"assistant",content:answer,at:new Date().toISOString()}],lease:null,lease_until:null}).eq("id",id).eq("lease",lease).select("id").maybeSingle();
     if(saveError || !saved) throw new Error("Conversation update failed");
-    return reply(200,{answer,ready});
+    return reply(200,{answer,ready,isComplaint,complaint});
   } catch {
     await db.from("web_assistant_chats").update({lease:null,lease_until:null}).eq("id",id).eq("lease",lease);
     return reply(503,{error:"No pude responder en este momento. Intenta nuevamente."});

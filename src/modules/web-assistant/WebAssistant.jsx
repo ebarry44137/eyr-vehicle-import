@@ -4,7 +4,7 @@ import eyrSolutionsLogo from "../../assets/eyr-solutions-logo.png";
 import "./assistant.css";
 
 const welcome="¡Hola! Dios te bendiga! 👋🏼 Bienvenido a EyR Solutions.\n\nSoy tu asistente virtual y estoy aquí para ayudarte con el proceso de importación de tu vehículo a Guatemala. 👷🏽‍♂️\n\nCuéntame, ¿estás pensando en enviar un vehículo desde Estados Unidos, ya lo enviaste o necesitas ayuda con alguna otra gestión?";
-const contactForm={name:"",phone:"",consent:false};
+const contactForm={name:"",phone:"",consent:false,complaint:""};
 const params=new URLSearchParams(window.location.search);
 const demo=params.get("demo")==="1" && (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||/\.vercel\.app$/.test(location.hostname));
 
@@ -57,6 +57,7 @@ function sampleAnswer(text, state) {
     : /mercaderia|mercancia|maquinaria|\bcarga\b/.test(normalized) ? "carga"
     : /carro|vehiculo|pickup|camioneta|\bmoto\b/.test(normalized) ? "vehiculo" : null;
   if (intent && intent !== state.intent) {
+    if(intent==="reclamo")return {answer:"Lamento el inconveniente. Cuéntanos qué ocurrió en el formulario para que nuestro equipo lo revise.",ready:true,isComplaint:true,state:{intent,values:[]}};
     const intro = intent === "carga" ? "La cotización depende del tipo de mercadería, la ruta y el peso o las medidas. "
       : intent === "vehiculo" ? "Un asesor puede cotizar el envío según el vehículo y la ruta. "
       : intent === "seguimiento" ? "Un asesor puede verificar el estado de tu expediente. " : "";
@@ -89,6 +90,7 @@ export function WebAssistant({ standalone = false }) {
   const composer=useRef(null);
   const [contact,setContact]=useState(contactForm);
   const [ready,setReady]=useState(false);
+  const [isComplaint,setIsComplaint]=useState(false);
   const [demoState,setDemoState]=useState({intent:null,values:[]});
   const [saved,setSaved]=useState(false);
   const [busy,setBusy]=useState(false);
@@ -109,6 +111,8 @@ export function WebAssistant({ standalone = false }) {
       setMessages([...messages,{role:"user",content:text},{role:"assistant",content:data.answer}]);
       if(demo) setDemoState(data.state);
       setDraft("");setReady(Boolean(data.ready));
+      setIsComplaint(Boolean(data.isComplaint));
+      if(data.isComplaint) setContact(current=>({...current,complaint:data.complaint||""}));
     } catch(e){setError(e.message);}
     finally{setBusy(false);}
   }
@@ -119,7 +123,7 @@ export function WebAssistant({ standalone = false }) {
     try {
       const capturedVin = ["vehiculo","embarcado"].includes(demoState.intent) ? demoState.values[0]?.trim().toUpperCase() : "";
       const vin = /^[A-HJ-NPR-Z0-9]{17}$/.test(capturedVin || "") ? capturedVin : null;
-      if(demo) sessionStorage.setItem("eyr-assistant-demo",JSON.stringify({id,...contact,vin,created_at:new Date().toISOString(),messages,summary:demoState.summary,status:"nueva",consent_at:new Date().toISOString()}));
+      if(demo) sessionStorage.setItem("eyr-assistant-demo",JSON.stringify({id,...contact,vin,created_at:new Date().toISOString(),messages,summary:isComplaint ? "Reclamo · "+contact.complaint : demoState.summary,status:"nueva",consent_at:new Date().toISOString()}));
       else await invoke({id,contact});
       setSaved(true);
     } catch(e){setError(e.message);}
@@ -142,6 +146,7 @@ export function WebAssistant({ standalone = false }) {
       {error && <p role="alert" className="eyr-chat-error">{error}</p>}
       {!saved && (ready
         ? <form className="eyr-chat-contact" onSubmit={submit}>
+          {isComplaint && <label>Describe tu reclamo<textarea required minLength={5} maxLength={800} rows={3} value={contact.complaint} placeholder="Cuéntanos qué ocurrió" onChange={e=>setContact({...contact,complaint:e.target.value})}/></label>}
           <label>Nombre<input required maxLength={100} value={contact.name} onChange={e=>setContact({...contact,name:e.target.value})}/></label>
           <label>WhatsApp con código de país<input required type="tel" placeholder="+502…" value={contact.phone} onChange={e=>setContact({...contact,phone:e.target.value})}/></label>
           <label className="eyr-chat-consent"><input type="checkbox" required checked={contact.consent} onChange={e=>setContact({...contact,consent:e.target.checked})}/> Acepto que EyR me contacte por WhatsApp</label>

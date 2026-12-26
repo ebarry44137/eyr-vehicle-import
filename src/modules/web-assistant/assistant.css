@@ -53,3 +53,5 @@
   .eyr-assistant-intro p{font-size:.9rem;max-width:none}
   .eyr-assistant-page .eyr-chat{min-height:500px;height:calc(100dvh - 185px)}
 }
+
+.eyr-chat-contact textarea{width:100%;padding:9px;border:1px solid #ccd9e3;border-radius:8px;background:#fff;color:#15324d;font:inherit;resize:vertical}

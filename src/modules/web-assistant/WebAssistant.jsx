@@ -6,7 +6,7 @@ import "./assistant.css";
 const welcome="¡Hola! Dios te bendiga! 👋🏼 Bienvenido a EyR Solutions.\n\nSoy tu asistente virtual y estoy aquí para ayudarte con el proceso de importación de tu vehículo a Guatemala. 👷🏽‍♂️\n\nCuéntame, ¿estás pensando en enviar un vehículo desde Estados Unidos, ya lo enviaste o necesitas ayuda con alguna otra gestión?";
 const contactForm={name:"",phone:"",consent:false,complaint:""};
 const params=new URLSearchParams(window.location.search);
-const demo=params.get("demo")==="1" && (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||/\.vercel\.app$/.test(location.hostname));
+const demo=params.get("demo")==="1" && (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||location.hostname==="eyr-vehicle-import-git-codex-asistente-web-eyr-ebarry44137.vercel.app");
 
 async function invoke(payload) {
   const {data,error}=await supabase.functions.invoke("eyr-web-assistant",{body:payload});

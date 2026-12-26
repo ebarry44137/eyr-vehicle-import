@@ -152,7 +152,11 @@ function isGenericComplaint(text: string) {
 
 Deno.serve(async req => {
   const origin = req.headers.get("origin") || "";
-  const allowed = (Deno.env.get("EYR_ASSISTANT_ORIGINS") || "").split(",").map(x=>x.trim()).includes(origin);
+  const allowed = [
+    "https://eyrsolutionsgt.com",
+    "https://www.eyrsolutionsgt.com",
+    "https://eyr-vehicle-import-git-codex-asistente-web-eyr-ebarry44137.vercel.app",
+  ].includes(origin);
   const headers = { "Content-Type":"application/json","Access-Control-Allow-Origin":allowed ? origin : "null","Vary":"Origin","Access-Control-Allow-Headers":"authorization, apikey, x-client-info, content-type","Access-Control-Allow-Methods":"POST, OPTIONS" };
   const reply = (status:number, payload:unknown) => new Response(JSON.stringify(payload), {status,headers});
   if (!allowed) return reply(403,{error:"Origen no habilitado."});

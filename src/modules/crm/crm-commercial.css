@@ -127,3 +127,13 @@
 @media (max-width: 720px) {
   .crm-pro-shell .crm-board > .crm-column { height: clamp(320px, 60vh, 620px); }
 }
+
+.crm-tabs-six{grid-template-columns:repeat(6,minmax(0,1fr))}
+.crm-tabs-six button:last-child{display:flex;align-items:center;justify-content:center;gap:7px}
+.crm-assistant-count{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#ffedbd;color:#624406;font-size:11px;font-weight:850}
+.crm-assistant-inbox.eyr-sellers{max-width:none;margin:0;padding:clamp(16px,2.4vw,28px);background:#fff;border:1px solid #dfe6ee;border-radius:20px}
+.crm-assistant-inbox .eyr-inbox-heading h2{margin:0 0 14px;color:#102f57;font-size:clamp(1.35rem,2vw,1.75rem)}
+.crm-assistant-inbox article{background:#f8fafc;overflow-wrap:anywhere}
+.crm-assistant-inbox article h2{margin:0;color:#102f57;font-size:1.06rem}
+.crm-assistant-inbox .eyr-sellers-actions button[aria-pressed="false"]{background:#eef3f9;color:#102f57}
+@media(max-width:1450px){.crm-tabs-six{display:flex;overflow-x:auto;scrollbar-width:thin}.crm-tabs-six button{flex:1 0 auto;width:auto}}

@@ -215,7 +215,7 @@ function AlertSettings() {
   </section>;
 }
 
-export function SellerInbox() {
+export function SellerInbox({ embedded = false }) {
   const [access,setAccess]=useState(null);
   const [settings,setSettings]=useState(false);
   const [rows,setRows]=useState([]);
@@ -264,17 +264,22 @@ export function SellerInbox() {
   const monthly=rows.filter(row=>row.created_at>=month+"-01T06:00:00Z");
   const count=role=>monthly.reduce((n,row)=>n+row.messages.filter(m=>m.role===role).length,0);
   const totals=demo?{chats:monthly.length,client:count("user"),assistant:count("assistant"),contacts:monthly.filter(r=>r.consent_at).length}:metrics;
-  return <main className="eyr-sellers">
-    <h1>Consultas del asistente</h1>
+  const Container=embedded?"section":"main";
+  return <Container className={embedded?"eyr-sellers crm-assistant-inbox":"eyr-sellers"} aria-labelledby="eyr-inbox-heading">
+    <header className="eyr-inbox-heading">
+      {embedded?<h2 id="eyr-inbox-heading">Consultas del asistente</h2>:<h1 id="eyr-inbox-heading">Consultas del asistente</h1>}
+    </header>
     {error && <p role="alert">{error}</p>}
     {access===null && <p role="status">Verificando acceso…</p>}
-    {access===false && <form onSubmit={signIn}><p>Acceso exclusivo para vendedores autorizados.</p><label>Correo<input type="email" required value={email} onChange={e=>setEmail(e.target.value)}/></label><label>Contraseña<input type="password" required value={password} onChange={e=>setPassword(e.target.value)}/></label><button type="submit">Iniciar sesión</button></form>}
+    {access===false && embedded && <p role="alert">Esta bandeja está disponible para el equipo autorizado.</p>}
+    {access===false && !embedded && <form onSubmit={signIn}><p>Acceso exclusivo para vendedores autorizados.</p><label>Correo<input type="email" required value={email} onChange={e=>setEmail(e.target.value)}/></label><label>Contraseña<input type="password" required value={password} onChange={e=>setPassword(e.target.value)}/></label><button type="submit">Iniciar sesión</button></form>}
     {access?.can_edit_info && <nav className="eyr-sellers-actions" aria-label="Asistente EyR"><button type="button" aria-pressed={!settings} onClick={()=>setSettings(false)}>Consultas</button><button type="button" aria-pressed={settings} onClick={()=>setSettings(true)}>Configuración</button></nav>}
     {access?.can_edit_info && settings && <AlertSettings />}
     {access && !settings && <>
       <p>{demo?"Demostración · ":""}{rows.filter(r=>r.consent_at&&r.status==="nueva").length} solicitudes nuevas con contacto</p>
       {totals && <p>Actividad del mes · {totals.chats} conversaciones · {totals.client} mensajes del cliente · {totals.assistant} respuestas · {totals.contacts} consultas con contacto</p>}
       <button type="button" onClick={load}>Actualizar</button>
+      {!rows.length && <p>Aún no hay consultas del asistente.</p>}
       {rows.map(row=><article key={row.id}>
         <h2>{row.name||"Visitante sin contacto"}</h2>
         <p>{new Date(row.created_at).toLocaleString("es-GT",{timeZone:"America/Guatemala"})} · {row.source==="whatsapp"?"Desde WhatsApp":"Web"}</p>
@@ -294,5 +299,5 @@ export function SellerInbox() {
         <button type="submit">Guardar información</button>
       </form>}
     </>}
-  </main>;
+  </Container>;
 }
